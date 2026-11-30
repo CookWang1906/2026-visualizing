@@ -73,13 +73,13 @@
 ## 6. CẤU TRÚC THƯ MỤC DỰ ÁN HIỆN TẠI
 ```text
 ├── app/                # Mã nguồn ứng dụng Streamlit chạy localhost (mặc định năm 2019)
-├── config/             # Cấu hình tham số, bảng màu HSL & colorblind-safe
+├       └──config/             # Cấu hình tham số, bảng màu HSL & colorblind-safe
 ├── data/               # Chứa raw-data/energy.csv và dữ liệu đã xử lý trong cleaned-data/
 ├── docs/               # Báo cáo Giữa kỳ, Báo cáo Cuối kỳ, Wireframe, Slide bảo vệ
 ├── eda/                # Kết quả, biểu đồ và thống kê xuất ra từ quá trình EDA
 ├── exps/               # Các bản thử nghiệm thiết kế biểu đồ, phối màu, kiểm định thống kê
 ├── src/
-│   └── notebooks/      # Jupyter Notebooks phục vụ EDA và thử nghiệm pipeline dữ liệu
+│       └── notebooks/      # Jupyter Notebooks phục vụ EDA và thử nghiệm pipeline dữ liệu
 ├── test/               # Kiểm thử tính toàn vẹn dữ liệu và các hàm xử lý cốt lõi
 ├── .gitignore
 ├── requirements.txt
