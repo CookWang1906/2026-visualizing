@@ -1,0 +1,25 @@
+# Python cache & temporary files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Thư mục môi trường ảo (Virtual Environment)
+.venv/
+venv/
+ENV/
+env/
+
+# Cấu hình IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# File tạm hệ thống
+.DS_Store
+Thumbs.db
+
+# Cấu hình Streamlit (nếu có)
+.streamlit/
