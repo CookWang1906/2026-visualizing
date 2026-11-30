@@ -13,10 +13,9 @@ def _reset_filters():
 
 def render_sidebar(df_dash):
     st.sidebar.markdown(
-        "<h2 style='text-align:center; margin:0;'>Bộ lọc dữ liệu</h2>",
+        "<h2 style='text-align:center; margin:0;'>Bộ lọc dữ liệu</h2><br><br>",
         unsafe_allow_html=True,
     )
-    st.sidebar.markdown("---")
 
     min_y = int(df_dash["year"].min())
     max_y = int(df_dash["year"].max())

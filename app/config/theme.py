@@ -90,7 +90,6 @@ _CSS = f"""
             radial-gradient(circle at 20% 10%, rgba(46, 204, 113, 0.12) 0%, transparent 50%) !important;
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border-right: 1px solid var(--hairline) !important;
     }}
     [data-testid="stSidebar"] button {{
         background: var(--dark-gradient) !important;

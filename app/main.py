@@ -62,7 +62,6 @@ if selected_country != "Tất cả":
 # ==========================================
 st.title("Chuyển dịch năng lượng và phát thải CO2 toàn cầu")
 st.markdown("Nền tảng phân tích chuyên sâu | Giai đoạn: 2000–2019")
-st.markdown("---")
 
 render_kpi(
     df_dash,
