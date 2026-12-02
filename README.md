@@ -1,13 +1,19 @@
-# **Energy Transition & CO2 Analytics Platform**
+# **Energy Transition & CO2 Analytics Platform (Vie)**
 
-**Đề tài:** Trực quan hóa tương tác sự chuyển dịch năng lượng, phát thải CO₂ và độ tin cậy dữ liệu toàn cầu giai đoạn 1960–2019
-**Học phần:** Trực quan hóa dữ liệu (858018)
-**Nền tảng:** Streamlit + Plotly + Pandas
-**Chạy tại:** Localhost (`localhost:8501`) | Streamlit Cloud (tự động deploy từ GitHub main branch)
+- **Đề tài:** Trực quan hóa tương tác sự chuyển dịch năng lượng, phát thải CO₂ và độ tin cậy dữ liệu toàn cầu giai đoạn 1960–2019
+- **Học phần:** Trực quan hóa dữ liệu (858018)
+- **Nền tảng:** Streamlit + Plotly + Pandas
+- **Chạy tại:** Localhost (`localhost:8501`) | Streamlit Cloud (tự động deploy từ GitHub main branch)
 
 <div align="center">
   <a href="https://visualizing-energy-2026.streamlit.app/">
     <img src="assets/hero.png" alt="Energy Transition & CO2 Analytics Platform" width="100%">
+  </a>
+</div>
+
+<div align="center">
+  <a href="https://github.com/CookWang1906/2026-visualizing">
+    <img src="assets/demo.gif" alt="Demo ứng dụng" width="100%">
   </a>
 </div>
 
