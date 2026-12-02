@@ -5,9 +5,11 @@
 **Nền tảng:** Streamlit + Plotly + Pandas  
 **Chạy tại:** Localhost (`localhost:8501`) | Streamlit Cloud (tự động deploy từ GitHub main branch)
 
-<!-- HERO IMAGE: dán link ảnh hero từ web vào src bên dưới -->
+<!-- HERO IMAGE: click vào ảnh sẽ mở trang web deploy -->
 <div align="center">
-  <img src="https://visualizing-energy-2026.streamlit.app/#top" alt="Energy Transition & CO2 Analytics Platform" width="100%">
+  <a href="https://visualizing-energy-2026.streamlit.app/">
+    <img src="assets/hero.png" alt="Energy Transition & CO2 Analytics Platform" width="100%">
+  </a>
 </div>
 
 ---
