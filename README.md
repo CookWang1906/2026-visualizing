@@ -11,10 +11,10 @@
   </a>
 </div>
 
+## **Demo trang web**
+
 <div align="center">
-  <a href="https://github.com/CookWang1906/2026-visualizing">
     <img src="assets/demo.gif" alt="Demo ứng dụng" width="100%">
-  </a>
 </div>
 
 ---
