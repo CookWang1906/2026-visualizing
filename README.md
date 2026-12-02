@@ -1,59 +1,213 @@
-# **Giới thiệu sơ lược về đề tài**
+# Energy Transition & CO2 Analytics Platform
 
-- Đề tài mang tên "Khám phá và trực quan hóa đặc trưng chất lượng cà phê toàn cầu", sử dụng bộ dữ liệu chuẩn từ Viện Chất lượng Cà phê (Coffee Quality Institute - CQI).
+**Đề tài:** Trực quan hóa tương tác sự chuyển dịch năng lượng, phát thải CO₂ và độ tin cậy dữ liệu toàn cầu giai đoạn 1960–2019  
+**Học phần:** Trực quan hóa dữ liệu (Data Visualization – Mã HP: 858018)  
+**Nền tảng:** Streamlit + Plotly + Pandas  
+**Chạy tại:** Localhost (`localhost:8501`) | Streamlit Cloud (tự động deploy từ GitHub main branch)
 
-- Nguồn gốc của bộ dữ liệu:
-    - Link chứa file data gốc (raw-data): https://github.com/jldbc/coffee-quality-database
-    - Link chứa file data được kết hợp (final-data): https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-07-07
-- Quy mô của bộ dữ liệu: 1.339 mẫu (1.311 Arabica, 28 Robusta) đến từ 37 quốc gia.
+<!-- HERO IMAGE: dán link ảnh hero từ web vào src bên dưới -->
+<div align="center">
+  <img src="" alt="Energy Transition & CO2 Analytics Platform" width="100%">
+</div>
 
-- Dưới đây là mô tả ngắn gọn về các trọng tâm của đề tài:
-    - Mục tiêu cốt lõi: Khai thác, làm sạch và trực quan hóa các yếu tố kỹ thuật (như độ cao vùng trồng, phương pháp sơ chế, chủng loại hạt) để đánh giá mối liên hệ của chúng đối với tổng điểm chất lượng và hồ sơ hương vị hạt cà phê trên toàn thế giới.
-    - Quy trình thực hiện:
-        - Tiền xử lý dữ liệu thực tế (xử lý giá trị khuyết, lọc bỏ các giá trị dị biệt/bất hợp lý về độ cao và điểm số).
-        - Ứng dụng khung phân tích What–Why–How của Munzner nhằm thiết kế các tác vụ khám phá, so sánh và lựa chọn kênh thị giác tối ưu.
-        - Triển khai sản phẩm cuối cùng dưới dạng Web App tương tác bằng Python và Streamlit, phục vụ các nhóm người dùng chuyên môn như nhà quản lý chiến lược hay chuyên gia kiểm định (Q-Grader).
+---
 
-## **BẢN KẾ HOẠCH**
+## Mục lục
 
-### **KHUNG TƯ DUY PHÂN TÍCH (WHAT – WHY – HOW)**
+- [Tổng quan](#tổng-quan)
+- [Cài đặt và chạy](#cài-đặt-và-chạy)
+- [Triển khai Streamlit Cloud](#triển-khai-streamlit-cloud)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Tính năng chính](#tính-năng-chính)
+- [User Stories](#user-stories)
+- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
+- [Báo cáo và tài liệu](#báo-cáo-và-tài-liệu)
 
-- Để đáp ứng chuẩn đầu ra khắt khe của môn học, đồ án triển khai ma trận What – Why – How cho bài toán trọng tâm: “Phương pháp sơ chế nào cho chất lượng điểm số cao và đồng đều nhất ở các vùng trồng cao trên 1.000m?”
-    - WHAT (Dữ liệu trích xuất): Bảng dữ liệu đã làm sạch gồm các trường: country_of_origin, species, processing_method, altitude_mean_meters, aroma, flavor, acidity, body, và total_cup_points.
-    - WHY (Tác vụ phân tích):
-        - Explore: Khám phá phân phối điểm số của các phương pháp sơ chế ở độ cao $> 1000m$.
-        - Compare: So sánh mức độ đồng đều và giá trị trung bình giữa các nhóm phương pháp sơ chế khác nhau.
-    - HOW (Mã hóa trực quan):
-        - Marks: Dùng điểm (Points) cho biểu đồ phân tán và hình chữ nhật (Bars) cho biểu đồ cột/box.
-        - Channels: Sử dụng kênh vị trí (Spatial position) cho trục độ cao và điểm số, kết hợp kênh màu sắc (Color hue) để phân biệt các phương pháp sơ chế, áp dụng nguyên tắc tương phản nhằm tránh làm người xem ngộ nhận.
+---
 
-### **XÂY DỰNG 02 USER STORIES (DÙNG CHO BÁO CÁO GIỮA KỲ)**
+## Tổng quan
 
-Ứng dụng Web Streamlit được thiết kế phục vụ song song 02 đối tượng người dùng với mục tiêu khác nhau:
+Dashboard tương tác phục vụ hai đối tượng người dùng qua hai User Stories:
 
-- User Story 1 (Dành cho Nhà quản lý chiến lược / Hiệp hội xuất khẩu):
-    - Phát biểu: "Là một Giám đốc Chiến lược thị trường, tôi muốn nhìn thấy bản đồ phân bố tổng quan chất lượng cà phê toàn cầu và lọc nhanh các quốc gia đạt chuẩn, để đưa ra quyết định nhập khẩu và định hướng vùng nguyên liệu."
-- User Story 2 (Dành cho Chuyên gia nông nghiệp / Kiểm định viên Q-Grader):
-    - Phát biểu: "Là một Chuyên gia phân tích kỹ thuật, tôi muốn tương tác với các thanh trượt (sliders) để lọc riêng nhóm độ cao $> 1000m$ và so sánh chi tiết điểm số cảm quan (aroma, flavor, acidity) theo từng phương pháp sơ chế, để tìm ra quy trình chế biến tối ưu nhất."
+| User Story | Đối tượng | Mục tiêu |
+|------------|-----------|----------|
+| **US1** | Giám đốc hoạch định chiến lược năng lượng & khí hậu | Tương tác bản đồ thế giới (mặc định 2019), lọc năm/khu vực/chỉ số để so sánh mức độ xanh hóa, xác định quốc gia trọng điểm |
+| **US2** | Chuyên viên phân tích dữ liệu kinh tế - năng lượng | Quan sát phân phối, độ biến thiên, khoảng tin cậy, tương quan GDP-Population-CO₂-Electricity, tỷ lệ missing data 1960–2019 |
 
-### **THIẾT KẾ GIAO DIỆN VÀ NGUYÊN LÝ NHẬN THỨC (WIRE & VISUAL DESIGN)**
+Điểm nổi bật:
+- **Dark theme cố định** – Giao diện tối nhất quán dù OS bật Light mode
+- **Hệ màu HSL colorblind-safe** – Tested Deuteranopia, Protanopia, Tritanopia
+- **Responsive** – Desktop, tablet, mobile (sidebar collapse)
+- **Accessibility** – SVG icons, contrast ratio ≥ 4.5:1, semantic HTML
+- **Hiệu năng** – `@st.cache_data`, lazy load, khởi động nguội ~3s
 
-- Bố cục Wireframe (Dashboard Layout):
-    - Vùng Header: Tiêu đề ứng dụng, mô tả ngắn và bộ thông số tổng quan dạng số liệu nổi bật (Metrics: Tổng số mẫu, Điểm trung bình toàn cầu, Số quốc gia đạt chuẩn).
-    - Vùng Sidebar (Bên trái): Các widget tương tác (Bộ lọc quốc gia, thanh trượt khoảng độ cao, lựa chọn phương pháp sơ chế).
-    - Vùng Main Content (Bên phải): Sắp xếp theo thứ tự ưu tiên thị giác:
-        - Bản đồ Choropleth/Scatter Map thế giới (Overview first).
-        - Biểu đồ phân tán (Scatter Plot) thể hiện tương quan độ cao và tổng điểm (Zoom and filter).
-        - Biểu đồ cột/Boxplot so sánh chi tiết điểm hương vị theo phương pháp sơ chế.
+---
 
-- Áp dụng Nguyên lý Nhận thức Thị giác:
-    - Thuộc tính tiền chú ý (Pre-attentive attributes): Sử dụng màu sắc đậm/nổi bật để thu hút ánh nhìn vào các nhóm cà phê đạt điểm số vượt trội (total_cup_points > 85).
-    - Nguyên lý Gestalt (Luật Gần gũi & Tương đồng): Gom nhóm các biểu đồ cùng chủ đề cảm quan vào chung một khung (Container/Card) để người xem tự động liên kết chúng là một khối thông tin thống nhất.
+## Cài đặt và chạy
 
-### **LỘ TRÌNH THỰC THI CHI TIẾT (STEP-BY-STEP ROADMAP)**
+### Yêu cầu
+- Python 3.11+
+- Git
 
-Giai đoạn,Nội dung công việc cụ thể,Sản phẩm đầu ra bắt buộc
-Giai đoạn 1: Chuẩn bị & Tài liệu Giữa kỳ,- Tải bộ dữ liệu gốc từ TidyTuesday.- Viết 02 User Stories chuẩn chỉnh.- Phác thảo sơ đồ Wireframe giao diện và giải trình lý thuyết nhận thức thị giác.,- Báo cáo Giữa kỳ hoàn thiện.- File phác thảo bố cục Dashboard.
-Giai đoạn 2: Kỹ thuật Dữ liệu & EDA,"- Viết Notebook Python/R làm sạch dữ liệu (loại bỏ điểm 0, chuẩn hóa độ cao 200m–3000m, xử lý NA).- Lưu file thành cleaned_coffee.csv vào thư mục riêng.- Xây dựng Notebook EDA phân tích khám phá ban đầu.",- Thư mục chứa dữ liệu sạch.- Notebook EDA hoàn chỉnh.
-Giai đoạn 3: Lập trình Web App (Streamlit),"- Khởi tạo cấu trúc dự án Streamlit local.- Lập trình tích hợp các widget tương tác (file uploader, sliders, selectbox).- Nhúng các biểu đồ tương tác cao cấp bằng Plotly (bản đồ hover thông tin, biểu đồ phân tán đa chiều).",- Mã nguồn ứng dụng Web (app.py).
-Giai đoạn 4: Kiểm thử & Báo cáo Cuối kỳ,"- Chạy thử nghiệm ứng dụng, kiểm tra hiệu năng khi tương tác.- Viết nội dung kiểm chứng (Evaluation) đối chiếu kết quả thực tế trên Web App với 02 User Stories ở Giai đoạn 1.- Đóng gói toàn bộ source code và báo cáo nộp giảng viên.",- Sản phẩm Web App hoàn chỉnh.- Báo cáo Cuối kỳ đầy đủ minh chứng.
+### Các bước
+
+```bash
+# 1. Clone repository
+git clone <repository-url>
+cd final-project
+
+# 2. Tạo virtual environment (khuyến nghị)
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# 3. Cài dependencies
+pip install -r requirements.txt
+
+# 4. Chạy ứng dụng
+streamlit run app/main.py
+```
+
+### Truy cập
+Mở trình duyệt tại: **http://localhost:8501**
+
+---
+
+## Triển khai Streamlit Cloud
+
+Ứng dụng được deploy tự động trên **Streamlit Cloud** từ nhánh `main` của GitHub repository.
+
+**Cách setup:**
+1. Push code lên GitHub (nhánh `main`)
+2. Vào [share.streamlit.io](https://share.streamlit.io), đăng nhập GitHub
+3. Chọn repository `final-project`, branch `main`, file entry point `app/main.py`
+4. Streamlit Cloud sẽ tự động build từ `requirements.txt` và deploy
+5. Mỗi push lên `main` trigger build mới tự động
+
+**Lưu ý:**
+- Dữ liệu CSV (~2MB) đã include trong repo (`data/cleaned-data/`) – dưới giới hạn 100MB của Streamlit Cloud
+- Cấu hình theme qua `.streamlit/config.toml`
+- Không cần external storage hay database
+
+---
+
+## Cấu trúc thư mục
+
+```text
+my-project/
+├── eda/                    # Kết quả EDA: biểu đồ PNG, thống kê CSV
+├── data/                   # Dữ liệu: raw-data/energy.csv, cleaned-data/
+├── src/                    # Source code: preprocessing, notebooks
+│   ├── notebooks/          # Jupyter Notebook EDA
+│   └── preprocessing.py    # Pipeline tiền xử lý
+├── tests/                  # Unit tests
+├── docs/                   # Tài liệu markdown reports
+│   ├── 01-project-overview.md
+│   ├── 02-data-description.md
+│   ├── 03-methodology.md
+│   ├── 04-results.md
+│   └── 05-limitations-future-work.md
+├── app/                    # Ứng dụng Streamlit chính
+│   ├── components/         # UI Components tái sử dụng
+│   │   ├── sidebar.py      # Cascading filters, reset logic
+│   │   ├── kpi.py          # 4 KPI cards + delta năm trước
+│   │   └── tabs/           # 3 Tab components
+│   ├── config/             # Cấu hình tập trung
+│   │   ├── theme.py        # CSS, Plotly theme, SVG icons, color system
+│   │   └── settings.py     # Paths constants
+│   ├── data/               # Data loader
+│   │   └── loader.py       # @st.cache_data load_data()
+│   └── main.py             # Entry point: page config, tabs, state
+├── README.md
+├── requirements.txt
+└── .gitignore
+```
+
+---
+
+## Tính năng chính
+
+### Bộ lọc Cascading (Sidebar)
+```
+Year (2000–2019) → Region (5) → Sub-region (17) → Country (198) → Metric (7)
+```
+- **Reset một click** về mặc định: 2019, "Tất cả", metric đầu tiên
+- Session state giữ nguyên khi chuyển tab
+
+### 4 KPI Cards (Header)
+| Chỉ số | Delta so sánh năm trước |
+|--------|------------------------|
+| Số quốc gia theo dõi | – |
+| CO₂ trung bình (triệu tấn) | +X.X% so với 2018 |
+| Tỷ trọng tái tạo trung bình (%) | +X.X% so với 2018 |
+| GDP/người trung bình (USD) | +X.X% so với 2018 |
+
+> Năm 2000 không hiển thị delta (không có năm trước)
+
+### Tab 1: Bản đồ & Chiến lược (US1)
+- **Choropleth Map**: 181 quốc gia, `alpha-3`, projection natural earth, hover 5 fields
+- **Top 10 Bar Chart**: Ngang, gradient color, sort ascending (chỉ khi không chọn quốc gia)
+- **Country Time Series**: Bar chart 2000–2019 của quốc gia chọn (thay thế Top 10)
+
+### Tab 2: Chuỗi thời gian & Tương quan (US2)
+- **Line Chart**: Xu hướng 2000–2019 theo region, markers, discrete colors
+- **Scatter GDP vs CO₂**: Log-log scale, size=Population, color=region, hover=country
+
+### Tab 3: Kiểm định dữ liệu thiếu (US2)
+- **Bảng % Missing**: Tất cả biến, 1960–2019
+- **Bar Chart**: Missing % theo biến, color scale gradient
+- **Time Series Missing**: 3 biến chính theo năm
+
+---
+
+## User Stories
+
+### User Story 1 – Hoạch định chiến lược
+> *"Là Giám đốc hoạch định chiến lược năng lượng và khí hậu, tôi muốn tương tác với bản đồ thế giới (mặc định năm 2019), bộ lọc theo năm, khu vực và chỉ số chuyển dịch năng lượng để so sánh mức độ xanh hóa năng lượng và xác định quốc gia/khu vực trọng điểm."*
+
+**Giải pháp**: Tab 1 – Choropleth map + cascading filters + Top 10 + Country drill-down
+
+### User Story 2 – Kiểm định thống kê
+> *"Là Chuyên viên phân tích dữ liệu kinh tế - năng lượng, tôi muốn quan sát phân phối, độ biến thiên, khoảng tin cậy, mối tương quan GDP-Population-CO2-Electricity và tỷ lệ missing data 1960–2019."*
+
+**Giải pháp**: Tab 2 (Line + Scatter) + Tab 3 (Missing analysis 3 views)
+
+---
+
+## Công nghệ sử dụng
+
+| Layer | Công nghệ | Phiên bản |
+|-------|-----------|-----------|
+| Frontend/Visualization | Streamlit, Plotly Express | 1.32+, 5.18+ |
+| Data Processing | Pandas, NumPy | 2.1+, 1.24+ |
+| Statistics | SciPy, Statsmodels | 1.11+, 0.14+ |
+| Styling | CSS3 (Custom Properties), Google Fonts (Inter) | – |
+| Icons | Inline SVG (không emoji) | – |
+| Deployment | Localhost, Streamlit Cloud | – |
+
+**Dependencies chính** (`requirements.txt`):
+```text
+streamlit>=1.32
+plotly>=5.18
+pandas>=2.1
+numpy>=1.24
+scipy>=1.11
+statsmodels>=0.14
+```
+
+---
+
+## Báo cáo và tài liệu
+
+Tất cả báo cáo trong thư mục `docs/` (Markdown):
+
+| File | Nội dung |
+|------|----------|
+| `01-project-overview.md` | Tổng quan, CLOs, user stories, architecture, deployment |
+| `02-data-description.md` | Schema dữ liệu, missing patterns, derived variables, preprocessing |
+| `03-methodology.md` | Color system (HSL), pre-attentive attributes, Gestalt, architecture, charts |
+| `04-results.md` | UAT, manual QA, visual quality scores, performance |
+| `05-limitations-future-work.md` | Hạn chế, bài học rút ra, roadmap phát triển |
+
+---
+
+> **Lưu ý**: Dữ liệu chỉ bao phủ đến năm 2019. Kết quả không phản ánh xu hướng 2020–2024. Xem `docs/05-limitations-future-work.md` để biết chi tiết hạn chế và roadmap.
