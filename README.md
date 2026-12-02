@@ -7,7 +7,7 @@
 
 <!-- HERO IMAGE: dán link ảnh hero từ web vào src bên dưới -->
 <div align="center">
-  <img src="" alt="Energy Transition & CO2 Analytics Platform" width="100%">
+  <img src="https://visualizing-energy-2026.streamlit.app/#top" alt="Energy Transition & CO2 Analytics Platform" width="100%">
 </div>
 
 ---
