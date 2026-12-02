@@ -2,7 +2,6 @@ import streamlit as st
 
 from config.theme import METRIC_LABELS
 
-
 def _reset_filters():
     st.session_state["year_slider"] = 2019
     st.session_state["region_select"] = "Tất cả"
@@ -10,6 +9,12 @@ def _reset_filters():
     st.session_state["country_select"] = "Tất cả"
     st.session_state["metric_select"] = list(METRIC_LABELS.keys())[0]
 
+def _on_region_change():
+    st.session_state["subregion_select"] = "Tất cả"
+    st.session_state["country_select"] = "Tất cả"
+
+def _on_subregion_change():
+    st.session_state["country_select"] = "Tất cả"
 
 def render_sidebar(df_dash):
     st.sidebar.markdown(
@@ -26,7 +31,10 @@ def render_sidebar(df_dash):
 
     regions = ["Tất cả"] + sorted(df_dash["region"].dropna().unique())
     selected_region = st.sidebar.selectbox(
-        "🌍 Chọn khu vực (Region)", regions, key="region_select"
+        "🌍 Chọn khu vực (Region)",
+        regions,
+        key="region_select",
+        on_change=_on_region_change,
     )
 
     temp_df = df_dash.copy()
@@ -35,7 +43,10 @@ def render_sidebar(df_dash):
 
     sub_regions = ["Tất cả"] + sorted(temp_df["sub-region"].dropna().unique())
     selected_sub_region = st.sidebar.selectbox(
-        "📍 Chọn tiểu khu vực (Sub-region)", sub_regions, key="subregion_select"
+        "📍 Chọn tiểu khu vực (Sub-region)",
+        sub_regions,
+        key="subregion_select",
+        on_change=_on_subregion_change,
     )
 
     if selected_sub_region != "Tất cả":
