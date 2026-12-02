@@ -102,7 +102,7 @@ _CSS = f"""
 
     /* Thanh tiêu đề (chứa nút deploy) */
     header[data-testid="stHeader"] {{
-        border-bottom: 1px solid var(--hairline) !important;
+        border-bottom: 0px solid var(--hairline) !important;
     }}
 
     /* Tabs */
