@@ -23,3 +23,22 @@ Thumbs.db
 
 # Cấu hình Streamlit (nếu có)
 .streamlit/
+
+# Tài liệu Office (có thể chứa dữ liệu nhạy cảm)
+*.docx
+*.pdf
+*.doc
+*.xlsx
+*.pptx
+
+# Environment files (chứa secrets/API keys)
+.env
+.env.*
+!.env.example
+
+# Log files
+*.log
+
+# Database files
+*.sqlite
+*.db
