@@ -67,6 +67,14 @@ def render_sidebar(df_dash):
     st.sidebar.markdown("<br>", unsafe_allow_html=True)
     st.sidebar.button("🔄 Reset bộ lọc", use_container_width=True, on_click=_reset_filters)
 
+    st.sidebar.markdown("<br>", unsafe_allow_html=True)
+    st.sidebar.selectbox(
+        "🎨 Chế độ màu (tính năng đạm thị)",
+        ["Standard", "Colorblind-Safe Universal", "Deuteranopia/Protanopia Safe", "Tritanopia Safe", "High-Contrast Greyscale"],
+        key="color_mode",
+        help="Chọn bảng màu phù hợp cho người khiếm thị màu sắc. Các biểu đồ, bản đồ và KPI sẽ cập nhật ngay khi thay đổi.",
+    )
+
     return {
         "year": selected_year,
         "region": selected_region,

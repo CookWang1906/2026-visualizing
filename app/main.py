@@ -62,6 +62,7 @@ if selected_country != "Tất cả":
 # ==========================================
 st.title("Chuyển dịch năng lượng và phát thải CO2 toàn cầu")
 st.markdown("Nền tảng phân tích chuyên sâu | Giai đoạn: 2000–2019")
+st.caption("Hướng dẫn đọc dữ liệu: • Biểu đồ tròn/hàng: rê chuột vào từng phần để xem giá trị. • Boxplot: điểm ngoài cục là outlier (1.5×IQR). • Scatter: tooltip hiện Mean/95% CI/n. • Chuyển đổi tab và chọn năm/khu vực tại thanh bên trái.")
 
 render_kpi(
     df_dash,
