@@ -151,6 +151,9 @@ Year (2000–2019) → Region (5) → Sub-region (17) → Country (198) → Metr
 ### **Tab 2: Chuỗi thời gian và tương quan (US2)**
 - **Line Chart**: Xu hướng 2000–2019 theo region, markers, discrete colors
 - **Scatter GDP vs CO₂**: Log-log scale, size=Population, color=region, hover=country
+- **Khoảng tin cậy 95%**: Error bar + dải CI cho đường trung bình theo năm–khu vực (mean ± t·SE; không vẽ khi n ≤ 1), tooltip hiển thị mean/CI/n; đường hồi quy log–log GDP–CO₂ kèm dải CI và cảnh báo tương quan ≠ nhân quả
+- **Kiểm định tương quan**: Bảng Pearson/Spearman giữa GDP, Population, CO₂, total_electricity kèm p-value và n theo cặp
+- **Phân phối chỉ số**: Histogram (tần suất/tỷ lệ %, đường mean/median, tùy chọn thang log10) và Boxplot (toàn bộ/Region/Country) kèm bảng tóm tắt mean/median/IQR/outlier, dùng cùng bộ lọc Year/Region/Sub-region/Country
 
 ### **Tab 3: Kiểm định dữ liệu thiếu (US2)**
 - **Bảng % Missing**: Tất cả biến, 1960–2019
