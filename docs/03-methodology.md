@@ -69,11 +69,47 @@ CUSTOM_COLOR_SCALE = [
 
 Thang màu này được thiết kế để chuyển dần từ xanh lá (renewable cao, tích cực) qua vàng/cam (trung bình) đến đỏ (CO2 cao, tiêu cực). Mọi biểu đồ trong dashboard đều sử dụng thang màu này để đảm bảo tính nhất quán.
 
+Các bảng màu được định nghĩa bằng hệ màu HSL trong `app/config/color_modes.py` (ví dụ `"hsl(30, 90%, 55%)"`) và được chuyển sang hex khi render Plotly. Các chế độ:
+
+| Chế độ | Bảng màu | Mục đích |
+|---|---|---|
+| Standard | Hex hiện tại | Giao diện gốc |
+| Colorblind-Safe Universal | Okabe-Ito HSL | Cân bằng nhiều dạng CVD |
+| Deuteranopia/Protanopia Safe | Okabe-Ito HSL | Giảm nhầm đỏ-xanh |
+| Tritanopia Safe | Palette Tritan-safe HSL | Giảm nhầm xanh-vàng |
+| High-Contrast Greyscale | Mức xám HSL | Hỗ trợ achromatopsia và in trắng đen |
+
+Chế độ màu được chọn qua selectbox trong sidebar (dưới nút Reset), lưu vào `st.session_state["color_mode"]` và áp dụng cho toàn bộ biểu đồ, legend, màu region và tooltip. Mọi chart render nhận chế độ qua tham số thay vì hard-code màu trong từng tab.
+
 ### **2.2. Kiểm thử khả năng tiếp cận**
 
 - **Colorblind-safe**: Test với Deuteranopia, Protanopia, Tritanopia (Coblis simulator).
 - **In trắng đen**: Contrast ratio ≥ 4.5:1 cho text, ≥ 3:1 cho UI elements.
 - **Dark mode cố định**: `@media (prefers-color-scheme: light)` override để ép giao diện tối ngay cả khi OS bật Light mode.
+
+### **2.3. Thiết kế cho người mù màu và Achromatopsia**
+
+Các sai lầm phổ biến gồm green-red cho renewable/CO₂, rainbow scale, nhãn KPI chỉ dựa vào màu và legend chỉ dựa trên màu. Hướng dẫn triển khai trong `colorblind_accessibility_guide.md` đề xuất:
+
+| Nhóm chế độ | Bảng màu/mẫu | Mục đích |
+|---|---|---|
+| Standard | Bảng màu hiện tại | Giữ giao diện gốc |
+| Universal | Okabe-Ito | Cân bằng khả năng đọc với nhiều dạng CVD |
+| Deuteranopia/Protanopia | Okabe-Ito + Cividis/PuOr | Giảm nhầm lẫn đỏ-xanh |
+| Tritanopia | Palette Tritan-safe + Cividis/RdBu | Giảm nhầm lẫn xanh-vàng |
+| Greyscale | Mức xám 111111–DCDCDC | Hỗ trợ achromatopsia và in trắng đen |
+
+Quy tắc triển khai bắt buộc:
+
+1. Toàn bộ Dashboard dùng một selector accessibility trong sidebar và lưu chế độ trong `st.session_state`.
+2. Không cache figure đã render với một bảng màu; phải truyền theme mode hoặc cache dữ liệu thay vì chart object.
+3. Không truyền ý nghĩa chỉ bằng màu. Line chart dùng line dash và marker; stacked/bar chart dùng pattern hoặc nhãn trực tiếp; scatter dùng shape.
+4. KPI dùng text hướng như `▲`/`▼` thay vì chỉ dùng delta đỏ/xanh.
+5. Categorical mapping phải cố định giữa các chart bằng `color_discrete_map`, không phụ thuộc thứ tự hàng dữ liệu.
+6. Seqential scale dùng Cividis/Greys/Plasma thay jet/rainbow; diverging scale dùng PuOr/RdBu thay RdYlGn.
+7. Text đạt ít nhất 4.5:1 contrast; graphical element đạt ít nhất 3:1 so với nền khi khả thi.
+
+Kiểm tra cần thực hiện bằng Chrome DevTools emulation cho Protanopia, Deuteranopia, Tritanopia và Achromatopsia. Ứng dụng cũng cần kiểm tra trên desktop/mobile và cả chế độ OS sáng/tối.
 
 ## **3. Nguyên lý thiết kế trực quan (Visual Design Principles)**
 
@@ -192,6 +228,8 @@ Streamlit mặc định chuyển sang light mode khi OS bật light theme, phá 
 
 ### **6.3. Accessibility**
 
-- SVG icons thay emoji (cross-platform, scalable).
-- Semantic HTML cho back-to-top (`<a href="#top">`).
-- Focus visible states cho interactive elements.
+- **Selector chế độ màu**: Sidebar có selectbox "Chế độ màu (tính năng đạm thị)" (Standard / Colorblind-Safe Universal / Deuteranopia/Protanopia Safe / Tritanopia Safe / High-Contrast Greyscale), lưu trong `st.session_state["color_mode"]` và áp dụng cho toàn bộ chart, legend, màu region, tooltip. Không cache figure với màu cũ; dữ liệu được cache, figure render lại khi chế độ thay đổi.
+- **Không chỉ bằng màu**: Line chart dùng line dash và marker; stacked/bar dùng pattern hoặc nhãn trực tiếp; scatter dùng shape cùng màu; KPI dùng `▲`/`▼` và text.
+- **SVG icons thay emoji** (cross-platform, scalable).
+- **Semantic HTML** cho back-to-top (`<a href="#top">`).
+- **Focus visible states** cho interactive elements.

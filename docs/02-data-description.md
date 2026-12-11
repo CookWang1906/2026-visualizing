@@ -28,6 +28,18 @@
 | `GDP` | float | Tổng GDP (USD) |
 | `Population` | float | Dân số |
 
+### Phân loại kiểu dữ liệu
+
+| Nhóm dữ liệu | Ví dụ trong bộ dữ liệu | Cách xử lý trực quan |
+|---|---|---|
+| Định danh (Nominal) | `name`, `alpha-3`, `region`, `sub-region` | So sánh theo nhãn, lọc, màu rời rạc và tương đồng |
+| Thứ tự (Ordinal) | Renewable category nếu được tạo; mức năng lượng thấp/trung bình/cao | Dùng thứ tự logic hoặc thang màu định hướng |
+| Tỉ lệ (Ratio) | CO₂, GDP, Population, electricity | Phù hợp scatter, bar, histogram, boxplot và thang log |
+| Thời gian (Time) | `year` | Line chart, error bar, chuỗi thời gian và phân tích missing theo năm |
+| Không gian (Spatial) | `alpha-3`, quốc gia và vùng khu vực | Choropleth, fitbounds và hover theo địa lý |
+
+Việc phân loại giúp lựa chọn biểu đồ theo nguyên tắc: dùng vị trí và độ dài cho so sánh, dùng scatter cho tương quan, dùng chuỗi thời gian cho xu hướng và không gian choropleth cho phân bố địa lý.
+
 ## **3. Đặc điểm và vấn đề dữ liệu**
 
 ### **3.1. Dữ liệu khuyết thiếu**
@@ -46,8 +58,8 @@
 
 | Biến | Công thức | Đơn vị | Mô tả |
 |------|-----------|--------|-------|
-| `CO2_per_capita` | `CO2 * 1e6 / Population` | tấn/người | Phát thải CO2 bình quân đầu người |
-| `GDP_per_capita` | `GDP / Population` | USD/người | GDP bình quân đầu người |
+| `co2_per_capita` | `CO2 / Population` trong mã nguồn hiện tại | đơn vị dữ liệu gốc chia dân số | Phát thải CO2 tương đối theo dân số; cần xác nhận đơn vị trước khi công bố là tấn/người |
+| `gdp_per_capita` | `GDP / Population` | USD/người nếu GDP và Population theo đơn vị tương ứng | GDP bình quân đầu người |
 | `electricity_per_capita_kwh` | `total_electricity * 1e9 / Population` | kWh/người | Mức tiêu thụ điện bình quân |
 | `renewable_category` | Phân nhóm theo ngưỡng % | ordinal | Mức độ tái tạo (Thấp/Trung bình/Cao/Rất cao) |
 
@@ -102,3 +114,15 @@ def preprocess_energy_data(raw_path: str) -> Tuple[pd.DataFrame, pd.DataFrame]:
 2. Phân tích chuỗi thời gian chỉ đáng tin cậy từ 2000 trở đi vì dữ liệu có độ phủ >90%.
 3. Mã `alpha-3` cần chuẩn ISO để bản đồ Choropleth hiển thị đúng.
 4. Khi so sánh quốc gia, cân nhắc dân số/GDP per capita thay vì giá trị tuyệt đối.
+5. `prediction_interval_95` (src/statistics.py) mô tả khoảng dự báo cho một quan sát mới, phân biệt rõ với CI cho mean; CI chỉ cho mean, PI rộng hơn (≈ `mean ± t × std × sqrt(1 + 1/n)`).
+
+## **8. Kiểm tra chất lượng dữ liệu và trách nhiệm đạo đức**
+
+- Loại bỏ cột index thừa `Unnamed: 0`.
+- Chuẩn hóa chuỗi ký tự bằng cách loại khoảng trắng ở đầu/cuối.
+- Chuyển `year` sang integer và các biến số sang `float64`.
+- Không thay thế giá trị thiếu bằng mean/median; dữ liệu thiếu được giữ nguyên để phân tích và trực quan hóa rõ ràng.
+- Không chia cho mẫu số bằng 0 hoặc NaN; biến dẫn xuất nhận giá trị NaN thay vì infinity.
+- Không phóng đại sự chính xác: Dashboard ghi rõ năm, đơn vị, vùng lọc và nguồn dữ liệu thiếu.
+- Không so sánh các quốc gia có độ phủ khác nhau như thể kích thước mẫu giống nhau.
+- Không sử dụng tương quan GDP-CO₂ để kết luận GDP gây ra CO₂ hoặc ngược lại.

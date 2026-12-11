@@ -15,9 +15,9 @@
 
 | Hạn chế | Mô tả | Tác động |
 |---------|-------|----------|
-| **Chưa có mô hình dự báo** | Chỉ trực quan hóa quá khứ, không dự báo 2020-2030 | User Story 1 chỉ hỗ trợ ra quyết định dựa trên quá khứ |
-| **Chưa có statistical testing** | Không có p-value, confidence interval hiển thị trên UI | User Story 2 chỉ định tính, chưa kiểm định giả thuyết |
-| **Correlation ≠ Causation** | Scatter GDP vs CO2 chỉ cho thấy tương quan | Cần cẩn trọng khi suy diễn nguyên nhân-kết quả |
+| **Chưa có model dự báo đầy đủ** | Chỉ trực quan hóa quá khứ và khoảng tin cậy/dự báo 95% cho mean và quan sát mới (CI/PI trong `src/statistics.py`) | Cần mô hình forecast chuỗi thời gian nếu mở rộng |
+| **Còn hạn chế về statistical testing đầy đủ** | Đã có CI 95%, PI 95%, Pearson/Spearman correlation với p-value và n (Tab 2); chưa có ANOVA/regression đa biến toàn diện | Mở rộng kiểm định giả thuyết khi có dữ liệu phù hợp |
+| **Correlation ≠ Causation** | Scatter GDP vs CO2 và bảng correlation chỉ cho thấy tương quan; đã ghi chú rõ trên UI | Cần cẩn trọng khi suy diễn nguyên nhân-kết quả |
 | **Linear color scale** | `CUSTOM_COLOR_SCALE` tuyến tính có thể che giấu outlier | Các giá trị cực đại (Trung Quốc, Mỹ) chiếm dải màu |
 
 ### **1.3. Hạn chế về kỹ thuật**
@@ -27,7 +27,8 @@
 | **Streamlit single-thread** | Không hỗ trợ concurrent users tốt | Chỉ phù hợp demo localhost, không deploy production |
 | **No authentication** | Ai có link cũng truy cập được | Không bảo mật dữ liệu |
 | **Client-side rendering heavy** | Plotly JS render trên browser | Mobile low-end có thể lag bản đồ 181 quốc gia |
-| **Hardcoded color scale** | Không cho user tùy chỉnh colorblind mode | Accessibility cố định tại dev time |
+| **Color mode đang triển khai** | `app/config/color_modes.py` định nghĩa các bảng màu HSL cho 5 chế độ; selector đã có trong sidebar nhưng chưa được truyền vào mọi hàm render chart (tab_timeseries, tab_map, tab_missing) | Khi hoàn thành, toàn bộ chart sẽ tuân thủ chế độ màu đã chọn |
+| **Chưa có selector chế độ CVD** | Tính năng accessibility chưa cho người dùng chọn chế độ trực quan | Cần mode Universal, Tritanopia, Greyscale và redundant encoding |
 
 ## **2. Bài học rút ra**
 
@@ -83,14 +84,13 @@
 
 ## 4. Kết luận
 
-Dự án đã **hoàn thành 100% yêu cầu đề tài**:
+Dự án đã hoàn thiện nền tảng dữ liệu, dashboard tương tác và tài liệu cho hai User Stories. Tuy nhiên, phần phân phối thống kê, confidence interval, statistical testing và forecasting nên được hoàn thiện trước khi kết luận 100% CLO5/CLO6.
 
-- 2 User Stories giải quyết trọn vẹn
-- 6/6 CLOs đạt chuẩn
-- Dashboard tương tác chạy localhost ổn định
-- Code structure sạch, maintainable, documented
-- Dark theme cố định, SVG icons, accessible colors
-- Báo cáo đầy đủ trong `docs/`, README hướng dẫn rõ ràng
+- Có 2 User Stories và pipeline dữ liệu rõ ràng.
+- Dashboard tương tác chạy localhost/Streamlit ổn định.
+- Code tách components, dữ liệu được cache và báo cáo được tổ chức trong `docs/`.
+- Dark theme và SVG icons đã được triển khai.
+- Bảng màu cần có mode chuyên biệt cho CVD và redundant encoding mới đủ cho yêu cầu tiếp cận cao.
 
 **Điểm mạnh**: Pipeline dữ liệu rõ ràng, component architecture, theme system tập trung, UX mượt mà cross-device.
 
