@@ -8,6 +8,7 @@ def _reset_filters():
     st.session_state["subregion_select"] = "Tất cả"
     st.session_state["country_select"] = "Tất cả"
     st.session_state["metric_select"] = list(METRIC_LABELS.keys())[0]
+    # Preserve user's color mode choice — do NOT reset color_mode here
 
 def _on_region_change():
     st.session_state["subregion_select"] = "Tất cả"
@@ -43,7 +44,7 @@ def render_sidebar(df_dash):
 
     sub_regions = ["Tất cả"] + sorted(temp_df["sub-region"].dropna().unique())
     selected_sub_region = st.sidebar.selectbox(
-        "📍 Chọn tiểu khu vực (Sub-region)",
+        "📍 Chọn tiểu khu vực",
         sub_regions,
         key="subregion_select",
         on_change=_on_subregion_change,
@@ -69,8 +70,8 @@ def render_sidebar(df_dash):
 
     st.sidebar.markdown("<br>", unsafe_allow_html=True)
     st.sidebar.selectbox(
-        "🎨 Chế độ màu (tính năng đạm thị)",
-        ["Standard", "Colorblind-Safe Universal", "Deuteranopia/Protanopia Safe", "Tritanopia Safe", "High-Contrast Greyscale"],
+        "🎨 Chế độ màu",
+        ["Standard", "Colorblind-Safe Universal", "Deuteranopia/Protanopia Safe", "Tritanopia Safe"],
         key="color_mode",
         help="Chọn bảng màu phù hợp cho người khiếm thị màu sắc. Các biểu đồ, bản đồ và KPI sẽ cập nhật ngay khi thay đổi.",
     )

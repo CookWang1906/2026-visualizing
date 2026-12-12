@@ -17,7 +17,7 @@ try:
         prepare_distribution_frame,
         regression_confidence_band,
     )
-except ModuleNotFoundError:  # Chạy trực tiếp file tab khi chưa thêm thư mục gốc vào sys.path.
+except ModuleNotFoundError:
     sys.path.append(
         os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
     )
@@ -31,9 +31,16 @@ except ModuleNotFoundError:  # Chạy trực tiếp file tab khi chưa thêm th�
         regression_confidence_band,
     )
 
+from config.color_modes import get_color_mode, get_region_dash, get_region_hex_colors, get_region_marker
 from config.theme import COLORS, METRIC_LABELS, get_plotly_theme
 
-REGION_COLORS = ["#533afd", "#2ecc71", "#f1c40f", "#e74c3c", "#e67e22"]
+def _mode_region_colors():
+    """Return {region: hex color} for the current color mode."""
+    mode = get_color_mode()
+    hex_colors = get_region_hex_colors(mode)
+    return hex_colors
+
+
 DISTRIBUTION_METRIC_LABELS = {
     **METRIC_LABELS,
     "GDP": "Tổng GDP (USD)",
@@ -181,7 +188,7 @@ def _render_distribution_section(
     selected_sub_region,
     selected_country,
 ):
-    st.subheader("Phân phối chỉ số — Histogram và Boxplot")
+    st.subheader("Phân phối chỉ số - Histogram và Boxplot")
     st.caption(
         "Khu vực phân phối dùng cùng bộ lọc Region/Sub-region/Country ở sidebar; "
         "chỉ số phân phối có thể chọn độc lập với chỉ số trên bản đồ."
@@ -317,6 +324,7 @@ def _render_distribution_section(
     if group_column is not None:
         box_labels[group_column] = group_labels.get(group_column, "Nhóm")
 
+    region_hex = _mode_region_colors()
     fig_box = px.box(
         analysis_df,
         x="_plot_value",
@@ -324,7 +332,7 @@ def _render_distribution_section(
         color=group_column,
         points="outliers",
         labels=box_labels,
-        color_discrete_sequence=REGION_COLORS if group_column else [COLORS["primary"]],
+        color_discrete_sequence=list(region_hex.values()) if group_column else [COLORS["primary"]],
     )
     if group_column is None:
         _add_mean_median_lines(
@@ -441,9 +449,22 @@ def render_tab_timeseries(
                 "mean": METRIC_LABELS[selected_metric_key],
                 "region": "Khu vực",
             },
-            color_discrete_sequence=REGION_COLORS,
+            color_discrete_sequence=list(_mode_region_colors().values()),
         )
         fig_line = _add_ci_to_timeseries_fig(fig_line, ci_df)
+        # Redundant encoding: per-region line dash and marker symbol.
+        mode = get_color_mode()
+        dash_map = get_region_dash(mode)
+        marker_map = get_region_marker(mode)
+        for trace in fig_line.data:
+            if hasattr(trace, "line") and trace.line is not None and trace.line.dash is None:
+                region = trace.name
+                if region in dash_map:
+                    trace.line.dash = dash_map[region]
+            if hasattr(trace, "marker") and trace.marker is not None:
+                region = trace.name
+                if region in marker_map:
+                    trace.marker.symbol = marker_map[region]
         fig_line.update_layout(**get_plotly_theme(), height=450)
         st.plotly_chart(fig_line, width="stretch")
         st.info(
@@ -479,7 +500,7 @@ def render_tab_timeseries(
                 "Population": "Dân số",
                 "region": "Khu vực",
             },
-            color_discrete_sequence=REGION_COLORS,
+            color_discrete_sequence=list(_mode_region_colors().values()),
         )
         fig_scatter.update_layout(**get_plotly_theme(), height=500)
 

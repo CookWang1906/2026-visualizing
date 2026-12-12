@@ -1,7 +1,7 @@
 import os
 import sys
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+sys.path.append(os.path.abspath(os.path.dirname(__file__)))
 
 import streamlit as st
 
@@ -13,9 +13,7 @@ from components.tabs.tab_timeseries import render_tab_timeseries
 from config.theme import apply_theme
 from data.loader import load_data
 
-# ==========================================
 # 1. CẤU HÌNH TRANG & GIAO DIỆN
-# ==========================================
 st.set_page_config(
     page_title="Energy Transition & CO2 Analytics Platform",
     page_icon="⚡",
@@ -29,18 +27,14 @@ apply_theme()
 st.markdown('<a id="top"></a>', unsafe_allow_html=True)
 st.markdown('<a href="#top" class="back-to-top" title="Về đầu trang">↑</a>', unsafe_allow_html=True)
 
-# ==========================================
 # 2. TẢI DỮ LIỆU AN TOÀN
-# ==========================================
 df_dash, df_full = load_data()
 
 if df_dash is None or df_full is None:
     st.error("⚠️ **Thiếu file dữ liệu trong thư mục `data/cleaned-data/`!**")
     st.stop()
 
-# ==========================================
 # 3. THANH BÊN (SIDEBAR) & BỘ LỌC ĐỘNG
-# ==========================================
 filters = render_sidebar(df_dash)
 selected_year = filters["year"]
 selected_region = filters["region"]
@@ -57,12 +51,9 @@ if selected_sub_region != "Tất cả":
 if selected_country != "Tất cả":
     filtered_df = filtered_df[filtered_df["name"] == selected_country]
 
-# ==========================================
 # 4. TIÊU ĐỀ & KPI TỔNG QUAN
-# ==========================================
-st.title("Chuyển dịch năng lượng và phát thải CO2 toàn cầu")
-st.markdown("Nền tảng phân tích chuyên sâu | Giai đoạn: 2000–2019")
-st.caption("Hướng dẫn đọc dữ liệu: • Biểu đồ tròn/hàng: rê chuột vào từng phần để xem giá trị. • Boxplot: điểm ngoài cục là outlier (1.5×IQR). • Scatter: tooltip hiện Mean/95% CI/n. • Chuyển đổi tab và chọn năm/khu vực tại thanh bên trái.")
+st.markdown("<h1 style='text-align: center;'>Chuyển dịch năng lượng và phát thải CO2 toàn cầu</h1>", unsafe_allow_html=True)
+st.markdown("<p style='text-align: center;'>Nền tảng phân tích chuyên sâu | Giai đoạn: 2000–2019</p>", unsafe_allow_html=True)
 
 render_kpi(
     df_dash,
@@ -74,14 +65,12 @@ render_kpi(
 )
 st.markdown("")
 
-# ==========================================
 # 5. HỆ THỐNG TABS
-# ==========================================
 tab1, tab2, tab3 = st.tabs(
     [
-        "🗺️ Bản đồ và chiến lược (User Story 1)",
+        "🗺️ Bản đồ và chiến lược",
         "📈 Chuỗi thời gian và tương quan đa biến",
-        "🔍 Kiểm định dữ liệu thiếu và độ tin cậy (User Story 2)",
+        "🔍 Kiểm định dữ liệu thiếu và độ tin cậy",
     ]
 )
 

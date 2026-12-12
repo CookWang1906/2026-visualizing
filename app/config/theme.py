@@ -58,6 +58,11 @@ _CSS = f"""
         background-attachment: fixed !important;
     }}
 
+    [data-testid="stTitle"],
+    [data-testid="stTitle"] h1 {{
+        text-align: center !important;
+    }}
+
     /* Trong suốt để gradient hiển thị xuyên qua */
     [data-testid="stAppViewContainer"],
     [data-testid="stHeader"],
@@ -126,18 +131,19 @@ _CSS = f"""
         border-radius: 16px 16px 0 0;
     }}
 
-    /* KPI Card - nền gradient + viền phát sáng mờ */
+    /* KPI Card - nền gradient (không bóng đổ, không viền) */
     [data-testid="stMetric"] {{
         background: linear-gradient(135deg, rgba(20,147,221,0.18) 0%, rgba(46,204,113,0.14) 50%, rgba(241,196,15,0.12) 100%) !important;
-        border: 2px solid var(--hairline) !important;
         border-radius: 16px;
         padding: 16px 20px;
-        box-shadow: 0 0 18px rgba(20,147,221,0.45), 0 0 30px rgba(46,204,113,0.25);
-        transition: box-shadow 0.3s ease, transform 0.3s ease;
+        transition: transform 0.3s ease;
     }}
     [data-testid="stMetric"]:hover {{
-        box-shadow: 0 0 26px rgba(20,147,221,0.65), 0 0 42px rgba(46,204,113,0.35);
         transform: translateY(-2px);
+    }}
+    [data-testid="stMetricLabel"] p {{
+        font-weight: 700 !important;
+        font-size: 1.25rem !important;
     }}
 
     /* Khung bảng dữ liệu */

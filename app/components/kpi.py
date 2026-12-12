@@ -27,30 +27,42 @@ def render_kpi(
     def _delta(curr, prev):
         if not has_prev or pd.isna(curr) or pd.isna(prev) or prev == 0:
             return None
-        return f"{(curr - prev) / prev * 100:+.1f}% so với {selected_year - 1}"
+        pct = (curr - prev) / prev * 100
+        return f"{pct:.1f}% so với {selected_year - 1}"
 
     prev_co2 = prev_df["CO2"].mean() if "CO2" in prev_df.columns else float("nan")
     prev_renew = prev_df["renewable"].mean() if "renewable" in prev_df.columns else float("nan")
     prev_gdp = prev_df["gdp_per_capita"].mean() if "gdp_per_capita" in prev_df.columns else float("nan")
 
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.metric("Số quốc gia đang được theo dõi", f"{filtered_df['name'].nunique()}")
-    with col2:
-        st.metric(
+    metrics = [
+        (
             "Phát thải CO2 trung bình",
             f"{avg_co2:,.1f} triệu tấn" if not pd.isna(avg_co2) else "N/A",
-            delta=_delta(avg_co2, prev_co2),
-        )
-    with col3:
-        st.metric(
+            _delta(avg_co2, prev_co2),
+        ),
+        (
             "Tỷ trọng tái tạo trung bình",
             f"{avg_renew:.1f}%" if not pd.isna(avg_renew) else "N/A",
-            delta=_delta(avg_renew, prev_renew),
-        )
-    with col4:
-        st.metric(
+            _delta(avg_renew, prev_renew),
+        ),
+        (
             "GDP/người trung bình",
             f"${avg_gdp:,.0f}" if not pd.isna(avg_gdp) else "N/A",
-            delta=_delta(avg_gdp, prev_gdp),
-        )
+            _delta(avg_gdp, prev_gdp),
+        ),
+    ]
+
+    def _render_metric(col, label, value, delta_text):
+        with col:
+            st.metric(label, value, delta=delta_text, delta_color="off")
+
+    if selected_country != "Tất cả":
+        cols = st.columns(3)
+        for col, metric in zip(cols, metrics):
+            _render_metric(col, *metric)
+    else:
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric("Số quốc gia đang được theo dõi", f"{filtered_df['name'].nunique()}")
+        for col, metric in zip([col2, col3, col4], metrics):
+            _render_metric(col, *metric)
