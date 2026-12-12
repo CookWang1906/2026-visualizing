@@ -61,7 +61,6 @@ Việc phân loại giúp lựa chọn biểu đồ theo nguyên tắc: dùng v�
 | `co2_per_capita` | `CO2 / Population` trong mã nguồn hiện tại | đơn vị dữ liệu gốc chia dân số | Phát thải CO2 tương đối theo dân số; cần xác nhận đơn vị trước khi công bố là tấn/người |
 | `gdp_per_capita` | `GDP / Population` | USD/người nếu GDP và Population theo đơn vị tương ứng | GDP bình quân đầu người |
 | `electricity_per_capita_kwh` | `total_electricity * 1e9 / Population` | kWh/người | Mức tiêu thụ điện bình quân |
-| `renewable_category` | Phân nhóm theo ngưỡng % | ordinal | Mức độ tái tạo (Thấp/Trung bình/Cao/Rất cao) |
 
 ## **4. Phân chia dữ liệu theo mục đích**
 
@@ -114,7 +113,7 @@ def preprocess_energy_data(raw_path: str) -> Tuple[pd.DataFrame, pd.DataFrame]:
 2. Phân tích chuỗi thời gian chỉ đáng tin cậy từ 2000 trở đi vì dữ liệu có độ phủ >90%.
 3. Mã `alpha-3` cần chuẩn ISO để bản đồ Choropleth hiển thị đúng.
 4. Khi so sánh quốc gia, cân nhắc dân số/GDP per capita thay vì giá trị tuyệt đối.
-5. `prediction_interval_95` (src/statistics.py) mô tả khoảng dự báo cho một quan sát mới, phân biệt rõ với CI cho mean; CI chỉ cho mean, PI rộng hơn (≈ `mean ± t × std × sqrt(1 + 1/n)`).
+5. `prediction_interval_95` (src/statistics.py) mô tả khoảng dự báo cho một quan sát mới, phân biệt rõ với CI cho mean; CI chỉ cho mean, PI rộng hơn (≈ `mean ± t × std × sqrt(1 + 1/n)`). Hàm này hiện chỉ là hàm thống kê trong `src/statistics.py`, chưa được dùng trong biểu đồ của app và không phải mô hình forecast.
 
 ## **8. Kiểm tra chất lượng dữ liệu và trách nhiệm đạo đức**
 

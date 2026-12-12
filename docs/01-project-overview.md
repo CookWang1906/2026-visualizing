@@ -50,7 +50,7 @@ Các phần báo cáo có thể được tổ chức theo bố cục sau:
 |-----|-------|------------|
 | **CLO1** | Phân loại đúng kiểu dữ liệu (Định danh, Thứ tự, Tỉ lệ, Thời gian, Không gian) và chuẩn hóa quy trình xử lý dữ liệu từ thô đến trực quan hóa | Hoàn thành |
 | **CLO2** | Áp dụng thuộc tính tiền chú ý (Pre-attentive attributes), nguyên lý Gestalt và tối ưu tỷ lệ dữ liệu – mực (Data-ink ratio) | Hoàn thành |
-| **CLO3** | Thiết kế bảng màu dựa trên hệ màu HSL theo đúng ngữ cảnh dữ liệu, đảm bảo tính tiếp cận cho người mù màu và in trắng đen | Hoàn thành |
+| **CLO3** | Thiết kế bảng màu dựa trên hệ màu HSL theo đúng ngữ cảnh dữ liệu, đảm bảo tính tiếp cận cho người mù màu theo từng nhóm khiếm thị (chưa kiểm chứng in trắng đen) | Hoàn thành |
 | **CLO4** | Xây dựng biểu đồ chuyên biệt cho tương quan, phân tán, chuỗi thời gian (2000–2019) và dữ liệu không gian (bản đồ Choropleth theo mã alpha-3) | Hoàn thành |
 | **CLO5** | Trực quan hóa phân phối, sự không chắc chắn/khoảng tin cậy thống kê và tỷ lệ dữ liệu thiếu (1960–2019) | Hoàn thành |
 | **CLO6** | Hoàn thiện giải pháp Dashboard tương tác giải quyết bài toán thực tế cho 2 User Stories | Hoàn thành |
@@ -62,7 +62,7 @@ app/
 ├── main.py                      # Orchestration: setup page, load data, sidebar, KPI, tabs
 ├── config/
 │   ├── theme.py                 # CSS theme, Plotly theme, SVG icons, color system
-│   ├── color_modes.py           # HSL palettes per accessibility mode (Standard, Universal, Deuteranopia/Protanopia, Tritanopia, Greyscale)
+│   ├── color_modes.py           # HSL palettes per accessibility mode (Standard, Colorblind-Safe Universal, Deuteranopia/Protanopia Safe, Tritanopia Safe)
 │   └── settings.py              # Paths: DATA_DIR, DASH_PATH, FULL_PATH
 ├── data/
 │   └── loader.py                # @st.cache_data load_data() -> (df_dash, df_full)
@@ -70,7 +70,7 @@ app/
 │   ├── sidebar.py               # render_sidebar() -> dict filters + color mode selector (below Reset)
 │   ├── kpi.py                   # render_kpi() + delta so sánh năm trước
 │   └── tabs/
-│       ├── tab_map.py           # Tab 1: Choropleth map + Top 10 + Country time series
+│       ├── tab_map.py           # Tab 1: Choropleth map + sub-region ranking bars + data table + Top 10 + country bars 2000-2019 with trend line
 │       ├── tab_timeseries.py    # Tab 2: Line chart (2000-2019) + Scatter GDP vs CO2 + Histogram/Boxplot + CI/Correlation
 │       └── tab_missing.py       # Tab 3: Missing data analysis (1960-2019)
 src/
@@ -79,8 +79,23 @@ src/
 │                               # regression_confidence_band, correlation_pair(s), prediction_interval_95,
 │                               # format_ci_tooltip, format_metric_value
 tests/
-└── test_statistics.py           # Unit tests for statistics module (21 tests)
+└── test_statistics.py           # Unit tests for statistics module (27 tests)
 ```
+
+### Bảng ánh xạ chức năng — file code — minh chứng
+
+| Chức năng | File code chính | Minh chứng |
+|-----------|-----------------|------------|
+| Nạp dữ liệu + cache | `app/data/loader.py`, `app/config/settings.py` | AppTest chạy `app/main.py` không exception |
+| Bộ lọc cascading + Reset (giữ chế độ màu) | `app/components/sidebar.py` | AppTest chuyển chế độ màu/quốc gia không lỗi |
+| KPI + delta dạng text, ẩn thẻ đếm khi chọn 1 quốc gia | `app/components/kpi.py`, `app/config/theme.py` | AppTest: 4 KPI ở "Tất cả", 3 KPI khi chọn Vietnam, delta thuần số |
+| Bản đồ choropleth + thang màu theo họ chỉ số/mode | `app/components/tabs/tab_map.py`, `app/config/color_modes.py` | AppTest không exception ở cả 4 chế độ đã thử chuyển đổi |
+| Xếp hạng tiểu khu vực (cột ngang) + bảng số liệu | `app/components/tabs/tab_map.py` | AppTest "Tất cả": bảng 17 dòng (Tiểu khu vực/Khu vực/Giá trị trung bình/Số quốc gia) |
+| Top 10 quốc gia (nhãn số trực tiếp) | `app/components/tabs/tab_map.py` | AppTest nhánh "Tất cả" không lỗi |
+| Biểu đồ quốc gia 2000–2019 (cột + số trên cột + đường xu hướng) | `app/components/tabs/tab_map.py` | AppTest Vietnam: hiện caption đường xu hướng, không exception |
+| Line/Scatter/Histogram/Boxplot + CI 95% + tương quan | `app/components/tabs/tab_timeseries.py`, `src/statistics.py` | `tests/test_statistics.py` trong bộ 27 tests pass |
+| Missing data (bảng, bar 0–100%, line theo năm) | `app/components/tabs/tab_missing.py` | AppTest render đủ 3 dạng; `tests/test_preprocessing.py` pass |
+| Chế độ màu (4 mode, không còn Greyscale) | `app/config/color_modes.py`, `app/config/theme.py` | Chọn mode làm đổi màu biểu đồ các tab (đã kiểm chứng chuyển mode bằng AppTest) |
 
 ## **5. Tính năng nổi bật**
 
@@ -91,9 +106,9 @@ tests/
 - **Biểu đồ quốc gia đơn lẻ**: Khi chọn 1 quốc gia, hiển thị time series 2000–2019 thay vì Top 10.
 - **Phân tích missing data**: Bảng %, bar chart, time series missingness 1960–2019.
 - **Responsive**: Back-to-top button, smooth scroll, mobile-friendly sidebar.
-- **Chế độ màu tuỳ chọn (màu đạm thị)**: Selectbox "Chế độ màu (tính năng đạm thị)" đặt sau nút Reset trong sidebar với 5 lựa chọn: Standard, Colorblind-Safe Universal (Okabe-Ito), Deuteranopia/Protanopia Safe, Tritanopia Safe, High-Contrast Greyscale; bảng màu HSL được lưu trong `st.session_state["color_mode"]` và dùng cho các chart, legend, màu region và tooltip.
+- **Chế độ màu tuỳ chọn (màu đạm thị)**: Selectbox "Chế độ màu (tính năng đạm thị)" đặt sau nút Reset trong sidebar với 4 lựa chọn: Standard, Colorblind-Safe Universal (Okabe-Ito), Deuteranopia/Protanopia Safe, Tritanopia Safe; bảng màu HSL được lưu trong `st.session_state["color_mode"]` và truyền vào các biểu đồ ở cả 3 tab (thang liên tục theo họ chỉ số ở Tab 1; màu/dash/marker theo khu vực ở Tab 2–3), riêng KPI giữ màu trung tính kèm số delta dạng text.
 - **Hướng dẫn đọc biểu đồ**: Trang hiển thị hướng dẫn đọc dữ liệu (hover vào biểu đồ để xem giá trị, điểm ngoài cục trong Boxplot là outlier theo 1.5×IQR, tooltip scatter hiển thị Mean/95% CI/n).
-- **Unit tests cho statistics**: `tests/test_statistics.py` (21 tests) bao gồm CI 95%, prediction interval, correlation, formatting.
+- **Unit tests cho statistics**: `tests/test_statistics.py` (27 tests) bao gồm CI 95%, prediction interval, correlation, formatting.
 
 ## **6. Triển khai (Deployment)**
 

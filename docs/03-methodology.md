@@ -77,7 +77,6 @@ Các bảng màu được định nghĩa bằng hệ màu HSL trong `app/config/
 | Colorblind-Safe Universal | Okabe-Ito HSL | Cân bằng nhiều dạng CVD |
 | Deuteranopia/Protanopia Safe | Okabe-Ito HSL | Giảm nhầm đỏ-xanh |
 | Tritanopia Safe | Palette Tritan-safe HSL | Giảm nhầm xanh-vàng |
-| High-Contrast Greyscale | Mức xám HSL | Hỗ trợ achromatopsia và in trắng đen |
 
 Chế độ màu được chọn qua selectbox trong sidebar (dưới nút Reset), lưu vào `st.session_state["color_mode"]` và áp dụng cho toàn bộ biểu đồ, legend, màu region và tooltip. Mọi chart render nhận chế độ qua tham số thay vì hard-code màu trong từng tab.
 
@@ -97,7 +96,6 @@ Các sai lầm phổ biến gồm green-red cho renewable/CO₂, rainbow scale, 
 | Universal | Okabe-Ito | Cân bằng khả năng đọc với nhiều dạng CVD |
 | Deuteranopia/Protanopia | Okabe-Ito + Cividis/PuOr | Giảm nhầm lẫn đỏ-xanh |
 | Tritanopia | Palette Tritan-safe + Cividis/RdBu | Giảm nhầm lẫn xanh-vàng |
-| Greyscale | Mức xám 111111–DCDCDC | Hỗ trợ achromatopsia và in trắng đen |
 
 Quy tắc triển khai bắt buộc:
 
@@ -228,7 +226,7 @@ Streamlit mặc định chuyển sang light mode khi OS bật light theme, phá 
 
 ### **6.3. Accessibility**
 
-- **Selector chế độ màu**: Sidebar có selectbox "Chế độ màu (tính năng đạm thị)" (Standard / Colorblind-Safe Universal / Deuteranopia/Protanopia Safe / Tritanopia Safe / High-Contrast Greyscale), lưu trong `st.session_state["color_mode"]` và áp dụng cho toàn bộ chart, legend, màu region, tooltip. Không cache figure với màu cũ; dữ liệu được cache, figure render lại khi chế độ thay đổi.
+- **Selector chế độ màu**: Sidebar có selectbox "Chế độ màu (tính năng đạm thị)" (Standard / Colorblind-Safe Universal / Deuteranopia/Protanopia Safe / Tritanopia Safe), lưu trong `st.session_state["color_mode"]` và áp dụng cho toàn bộ chart, legend, màu region, tooltip. Không cache figure với màu cũ; dữ liệu được cache, figure render lại khi chế độ thay đổi.
 - **Không chỉ bằng màu**: Line chart dùng line dash và marker; stacked/bar dùng pattern hoặc nhãn trực tiếp; scatter dùng shape cùng màu; KPI dùng `▲`/`▼` và text.
 - **SVG icons thay emoji** (cross-platform, scalable).
 - **Semantic HTML** cho back-to-top (`<a href="#top">`).

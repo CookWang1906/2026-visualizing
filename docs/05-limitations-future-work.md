@@ -15,10 +15,10 @@
 
 | Hạn chế | Mô tả | Tác động |
 |---------|-------|----------|
-| **Chưa có model dự báo đầy đủ** | Chỉ trực quan hóa quá khứ và khoảng tin cậy/dự báo 95% cho mean và quan sát mới (CI/PI trong `src/statistics.py`) | Cần mô hình forecast chuỗi thời gian nếu mở rộng |
+| **Chưa có model dự báo đầy đủ** | App chỉ trực quan hóa quá khứ; CI 95% cho mean đã vẽ ở Tab 2, còn `prediction_interval_95` trong `src/statistics.py` chỉ là hàm thống kê cho quan sát mới, chưa dùng trong biểu đồ app | Cần mô hình forecast chuỗi thời gian nếu mở rộng |
 | **Còn hạn chế về statistical testing đầy đủ** | Đã có CI 95%, PI 95%, Pearson/Spearman correlation với p-value và n (Tab 2); chưa có ANOVA/regression đa biến toàn diện | Mở rộng kiểm định giả thuyết khi có dữ liệu phù hợp |
 | **Correlation ≠ Causation** | Scatter GDP vs CO2 và bảng correlation chỉ cho thấy tương quan; đã ghi chú rõ trên UI | Cần cẩn trọng khi suy diễn nguyên nhân-kết quả |
-| **Linear color scale** | `CUSTOM_COLOR_SCALE` tuyến tính có thể che giấu outlier | Các giá trị cực đại (Trung Quốc, Mỹ) chiếm dải màu |
+| **Thang màu miền giá trị lớn** | `CUSTOM_COLOR_SCALE` xanh→đỏ cũ không còn được dùng; bản đồ dùng sequential theo họ chỉ số nhưng vẫn là thang tuyến tính | Các giá trị cực đại (Trung Quốc, Mỹ) chiếm dải màu, cần cân nhắc log/quantile nếu mở rộng |
 
 ### **1.3. Hạn chế về kỹ thuật**
 
@@ -27,8 +27,8 @@
 | **Streamlit single-thread** | Không hỗ trợ concurrent users tốt | Chỉ phù hợp demo localhost, không deploy production |
 | **No authentication** | Ai có link cũng truy cập được | Không bảo mật dữ liệu |
 | **Client-side rendering heavy** | Plotly JS render trên browser | Mobile low-end có thể lag bản đồ 181 quốc gia |
-| **Color mode đang triển khai** | `app/config/color_modes.py` định nghĩa các bảng màu HSL cho 5 chế độ; selector đã có trong sidebar nhưng chưa được truyền vào mọi hàm render chart (tab_timeseries, tab_map, tab_missing) | Khi hoàn thành, toàn bộ chart sẽ tuân thủ chế độ màu đã chọn |
-| **Chưa có selector chế độ CVD** | Tính năng accessibility chưa cho người dùng chọn chế độ trực quan | Cần mode Universal, Tritanopia, Greyscale và redundant encoding |
+| **Color mode phủ chưa hết** | `app/config/color_modes.py` định nghĩa 4 chế độ (đã bỏ High-Contrast Greyscale); selector đã nối vào cả 3 tab, còn KPI và histogram tổng màu cố định ở Tab 2 chưa theo mode | Đồng bộ nốt KPI/histogram và chuẩn hóa `color_discrete_map` theo tên region ở Tab 2 |
+| **Thiếu minh chứng QA accessibility** | Đã có selector 4 chế độ CVD nhưng chưa chụp ảnh QA từng mode/tab và chưa đo contrast bằng công cụ | Bổ sung ảnh QA + số đo contrast theo từng mode (P0.6 trong `tech_fix.md`) |
 
 ## **2. Bài học rút ra**
 

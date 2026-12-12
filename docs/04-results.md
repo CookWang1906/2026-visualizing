@@ -10,7 +10,7 @@
 | Bộ lọc Year (2000–2019) | Slider, mặc định 2019 | Hoàn thành |
 | Bộ lọc Region/Sub-region | Cascading selectbox (5 regions → 17 sub-regions) | Hoàn thành |
 | Chỉ số chuyển dịch năng lượng | 7 metrics: CO2, CO2_per_capita, renewable, no_renewable, total_electricity, electricity_per_capita_kwh, gdp_per_capita | Hoàn thành |
-| So sánh mức độ xanh hóa | Color scale gradient (xanh lá → đỏ), hover chi tiết | Hoàn thành |
+| So sánh mức độ xanh hóa | Sequential scale theo họ chỉ số (Viridis/Plasma cho renewable, Reds/Oranges/Plasma cho CO2, Cividis cho chỉ số còn lại — biến thể theo chế độ màu), hover chi tiết | Hoàn thành |
 | Xác định quốc gia trọng điểm | Top 10 bar chart, country time series khi chọn 1 quốc gia | Hoàn thành |
 
 **Minh chứng**: Tab 1 hiển thị bản đồ Choropleth năm 2019, bộ lọc động, Top 10, biểu đồ quốc gia đơn lẻ.
@@ -19,15 +19,15 @@
 
 | Yêu cầu | Triển khai | Trạng thái |
 |---------|------------|------------|
-| Phân phối & độ biến thiên | Tab 3: Bảng % missing, bar chart, time series missing | Hoàn thành |
-| Khoảng tin cậy thống kê | Plotly theme với hover chi tiết, log scale cho scatter | Hoàn thành |
+| Phân phối & độ biến thiên | Tab 2: Histogram và Boxplot theo bộ lọc năm/khu vực/quốc gia | Hoàn thành |
+| Khoảng tin cậy thống kê | Tab 2: error bar + dải CI 95% cho mean theo năm–khu vực (không vẽ khi n ≤ 1), dải CI cho hồi quy log–log, tooltip mean/CI/n | Hoàn thành |
 | Tương quan GDP-Population-CO2-Electricity | Tab 2: Scatter log-log GDP vs CO2, size=Population, color=region | Hoàn thành |
 | Tỷ lệ dữ liệu thiếu 1960–2019 | Tab 3: 3 biểu đồ (bảng, bar, line time series) | Hoàn thành |
 | Phát hiện điểm bất thường | Outlier detection qua scatter log-log, missing spike 1960–1999 | Hoàn thành |
 
 **Minh chứng**: Tab 2 (Line + Scatter), Tab 3 (Missing analysis 3 views).
 
-> Trạng thái thống nhất: phần missing data và tương quan đã có minh chứng trong app. Histogram/boxplot, confidence interval thực sự, p-value và forecast cần được bổ sung trước khi ghi “Hoàn thành” cho tiêu chí đó. Hover detail/log scale không thay thế confidence interval hoặc model uncertainty.
+> Trạng thái thống nhất: missing data, tương quan, histogram/boxplot và CI 95% đã có minh chứng trong app (Tab 2–3). Forecast chưa triển khai — `prediction_interval_95` chỉ là hàm thống kê trong `src/statistics.py`, chưa dùng trong biểu đồ app — nên không ghi “Hoàn thành” cho forecast. Hover chi tiết/log scale không thay thế CI.
 
 ## **2. Kết quả kỹ thuật**
 
@@ -38,7 +38,7 @@
 - **Thời gian load**: ~2-3 giây (cached data).
 - **Responsive**: Desktop, tablet, mobile (sidebar collapse).
 
-### **2.2. Kiểm thử tự động** (`test/`)
+### **2.2. Kiểm thử tự động** (`tests/`)
 
 | Test Case | Kết quả |
 |-----------|---------|
@@ -49,7 +49,7 @@
 | Filter cascading logic | Pass |
 | KPI delta calculation (year > 2000) | Pass |
 | Year 2000 no delta | Pass |
-| Statistics module (CI 95%, prediction interval, correlation, formatting) | Pass (21 tests) |
+| Statistics module (CI 95%, prediction interval, correlation, formatting) | Pass (27 tests) |
 
 ### **2.3. Kiểm thử thủ công (Manual QA)**
 
@@ -59,18 +59,18 @@
 | Dark mode trên desktop | Đúng thiết kế |
 | Chuyển tab mượt mà | Không lag |
 | Hover tooltip bản đồ | Hiển thị đầy đủ 5 fields |
-| Reset filters | Về default 2019, "Tất cả", metric đầu tiên |
+| Reset filters | Về default 2019, "Tất cả", metric đầu tiên; giữ nguyên chế độ màu đã chọn |
 | Chọn 1 quốc gia → ẩn Top 10, hiện country chart | Logic đúng |
 | Back-to-top button | Smooth scroll to #top |
-| Selectbox chế độ màu (sau Reset) | Cập nhật tất cả chart, legend, region color, tooltip ngay lập tức |
-| Hướng dẫn đọc dữ liệu (st.caption) | Hiển thị rõ ở trên tiêu đề Dashboard |
+| Selectbox chế độ màu (sau Reset) | Cập nhật màu biểu đồ ở cả 3 tab ngay lập tức (KPI giữ màu trung tính) |
+| Hướng dẫn đọc dữ liệu (st.caption) | Hiển thị rõ ngay dưới tiêu đề Dashboard |
 
 ## **3. Đánh giá chất lượng trực quan**
 
 | Tiêu chí | Ghi chú |
 |----------|---------|
 | **Data-Ink Ratio** | Loại bỏ chart junk, grid tối thiểu |
-| **Color Accessibility** | Tested Deuteranopia/Protanopia, contrast OK |
+| **Color Accessibility** | Đã thiết kế palette theo miền CVD và có selector 4 chế độ; chưa đo contrast/chưa chụp ảnh QA theo mode nên chưa ghi “Tested/OK” (xem checklist 3.1) |
 | **Pre-attentive Attributes** | Màu, size, position dùng đúng mục đích |
 | **Gestalt Principles** | Proximity, similarity, closure, continuity |
 | **Typography (Inter font)** | Đọc dễ, hierarchy rõ ràng |
