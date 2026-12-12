@@ -67,9 +67,9 @@ Dashboard tương tác phục vụ hai đối tượng người dùng qua hai Us
 Điểm nổi bật:
 
 - **Dark theme cố định** – Giao diện tối nhất quán dù OS bật Light mode
-- **Hệ màu HSL colorblind-safe** – Tested Deuteranopia, Protanopia, Tritanopia
+- **Hệ màu HSL theo miền khiếm thị màu** – 4 chế độ chọn được (Standard, Universal, Deuteranopia/Protanopia Safe, Tritanopia Safe); chưa có ảnh QA theo mode
 - **Responsive** – Desktop, tablet, mobile (sidebar collapse)
-- **Accessibility** – SVG icons, contrast ratio ≥ 4.5:1, semantic HTML
+- **Accessibility** – SVG icons, semantic HTML; mục tiêu contrast text ≥ 4.5:1 (chưa đo bằng công cụ)
 - **Hiệu năng** – `@st.cache_data`, lazy load, khởi động nguội ~3s
 
 ---
@@ -133,20 +133,21 @@ Year (2000–2019) → Region (5) → Sub-region (17) → Country (198) → Metr
 - **Reset một click** về mặc định: 2019, "Tất cả", metric đầu tiên
 - Session state giữ nguyên khi chuyển tab
 
-### **4 KPI Cards (Header)**
+### **KPI Cards (Header)**
 | Chỉ số | Delta so sánh năm trước |
 |--------|------------------------|
-| Số quốc gia theo dõi | – |
-| CO₂ trung bình (triệu tấn) | +X.X% so với 2018 |
-| Tỷ trọng tái tạo trung bình (%) | +X.X% so với 2018 |
-| GDP/người trung bình (USD) | +X.X% so với 2018 |
+| Số quốc gia theo dõi | – (ẩn khi chọn 1 quốc gia, khi đó còn 3 thẻ) |
+| CO₂ trung bình (triệu tấn) | x.x% so với 2018 (âm có dấu −) |
+| Tỷ trọng tái tạo trung bình (%) | x.x% so với 2018 (âm có dấu −) |
+| GDP/người trung bình (USD) | x.x% so với 2018 (âm có dấu −) |
 
-> Năm 2000 không hiển thị delta (không có năm trước)
+> Năm 2000 không hiển thị delta (không có năm trước); chọn 1 quốc gia thì ẩn thẻ đếm quốc gia
 
 ### **Tab 1: Bản đồ và chiến lược (US1)**
 - **Choropleth Map**: 181 quốc gia, `alpha-3`, projection natural earth, hover 5 fields
-- **Top 10 Bar Chart**: Ngang, gradient color, sort ascending (chỉ khi không chọn quốc gia)
-- **Country Time Series**: Bar chart 2000–2019 của quốc gia chọn (thay thế Top 10)
+- **Sub-region Ranking Chart + Table**: cột ngang giá trị trung bình theo tiểu khu vực (màu theo khu vực, đổi theo chế độ màu) kèm bảng số liệu đầy đủ ngay dưới biểu đồ (chỉ khi không chọn quốc gia)
+- **Top 10 Bar Chart**: Ngang, gradient color, nhãn số trực tiếp, sort ascending (chỉ khi không chọn quốc gia)
+- **Country Chart 2000–2019**: Cột theo năm của quốc gia chọn kèm số trên cột và đường xu hướng nối đỉnh cột (thay thế Top 10 khi chọn 1 quốc gia)
 
 ### **Tab 2: Chuỗi thời gian và tương quan (US2)**
 - **Line Chart**: Xu hướng 2000–2019 theo region, markers, discrete colors
@@ -157,7 +158,7 @@ Year (2000–2019) → Region (5) → Sub-region (17) → Country (198) → Metr
 
 ### **Tab 3: Kiểm định dữ liệu thiếu (US2)**
 - **Bảng % Missing**: Tất cả biến, 1960–2019
-- **Bar Chart**: Missing % theo biến, color scale gradient
+- **Bar Chart**: Missing % theo biến, màu xám riêng cho missing theo chế độ màu, nhãn % trực tiếp, trục y 0–100%
 - **Time Series Missing**: 3 biến chính theo năm
 
 ---
