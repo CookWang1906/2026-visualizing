@@ -1,96 +1,157 @@
-"""HSL-based color modes for colorblind accessibility."""
+"""Bảng màu theo chế độ.
+
+- Standard: HSL tự thiết kế cho năm khu vực.
+- Ba chế độ người mù màu: bộ Okabe–Ito (đã kiểm chứng cho nhiều dạng mù màu), quy đổi sang HSL.
+- Thang xám: mô phỏng khi in đen trắng, năm khu vực chỉ khác nhau về độ sáng.
+
+Mọi chế độ đều mã hóa khu vực thêm bằng kiểu nét và ký hiệu điểm (mã hóa dư thừa),
+nên người xem không cần phân biệt màu vẫn đọc được biểu đồ.
+Lưu ý: luôn dùng ánh xạ theo TÊN khu vực (color_discrete_map), không dùng danh sách màu
+theo thứ tự xuất hiện, vì thứ tự đó thay đổi theo bộ lọc và làm sai màu giữa các biểu đồ.
+"""
 
 import colorsys
+from functools import lru_cache
+
 import streamlit as st
 
-COLOR_MODES = ["Standard", "Colorblind-Safe Universal", "Deuteranopia/Protanopia Safe", "Tritanopia Safe"]
+GRAYSCALE_MODE = "Thang xám (in đen trắng)"
+COLOR_MODES = [
+    "Standard",
+    "Colorblind-Safe Universal",
+    "Deuteranopia/Protanopia Safe",
+    "Tritanopia Safe",
+    GRAYSCALE_MODE,
+]
+REGIONS = ["Africa", "Americas", "Asia", "Europe", "Oceania"]
 
-OKABE_ITO = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#000000"]
-
-REGION_COLORS = {
-    "Standard": {"Africa": "hsl(200, 70%, 50%)", "Asia": "hsl(120, 60%, 45%)", "Europe": "hsl(280, 60%, 55%)", "Americas": "hsl(30, 80%, 55%)", "Oceania": "hsl(60, 70%, 50%)"},
-    "Colorblind-Safe Universal": {"Africa": "hsl(30, 90%, 55%)", "Asia": "hsl(210, 90%, 55%)", "Europe": "hsl(120, 70%, 40%)", "Americas": "hsl(270, 70%, 60%)", "Oceania": "hsl(0, 0%, 40%)"},
-    "Deuteranopia/Protanopia Safe": {"Africa": "hsl(210, 90%, 55%)", "Asia": "hsl(30, 90%, 55%)", "Europe": "hsl(270, 70%, 60%)", "Americas": "hsl(60, 80%, 50%)", "Oceania": "hsl(0, 0%, 30%)"},
-    "Tritanopia Safe": {"Africa": "hsl(0, 80%, 55%)", "Asia": "hsl(120, 70%, 40%)", "Europe": "hsl(240, 80%, 55%)", "Americas": "hsl(60, 80%, 50%)", "Oceania": "hsl(0, 0%, 30%)"},
+OKABE = {
+    "orange": "#E69F00",
+    "sky": "#56B4E9",
+    "green": "#009E73",
+    "yellow": "#F0E442",
+    "blue": "#0072B2",
+    "vermillion": "#D55E00",
+    "purple": "#CC79A7",
+    "gray": "#8A9199",
 }
 
-# ---- Continuous color scales per metric family and mode ----
+_STANDARD_HSL = {
+    "Africa": "hsl(200, 70%, 50%)",
+    "Asia": "hsl(120, 60%, 45%)",
+    "Europe": "hsl(280, 60%, 55%)",
+    "Americas": "hsl(30, 80%, 55%)",
+    "Oceania": "hsl(60, 70%, 50%)",
+}
 
-# Sequential scales (low-to-high): Cividis/Greys/Blues for neutral metrics
-# Each mode uses a distinct continuous scale so Tab 1 map color changes per mode.
-SEQUENTIAL_SCALES = {
+_OKABE_MAPS = {
+    "Colorblind-Safe Universal": {
+        "Africa": OKABE["orange"],
+        "Americas": OKABE["vermillion"],
+        "Asia": OKABE["sky"],
+        "Europe": OKABE["green"],
+        "Oceania": OKABE["purple"],
+    },
+    "Deuteranopia/Protanopia Safe": {
+        "Africa": OKABE["blue"],
+        "Americas": OKABE["yellow"],
+        "Asia": OKABE["orange"],
+        "Europe": OKABE["sky"],
+        "Oceania": OKABE["gray"],
+    },
+    "Tritanopia Safe": {
+        "Africa": OKABE["vermillion"],
+        "Americas": OKABE["orange"],
+        "Asia": OKABE["purple"],
+        "Europe": OKABE["green"],
+        "Oceania": OKABE["gray"],
+    },
+}
+
+# Độ sáng HSL tăng dần để năm khu vực tách biệt khi in đen trắng.
+_GRAY_LIGHTNESS = {"Africa": 34, "Americas": 50, "Asia": 66, "Europe": 80, "Oceania": 94}
+
+
+def _hex_to_hsl(hex_color: str) -> str:
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    return f"hsl({h * 360:.0f}, {s * 100:.0f}%, {l * 100:.0f}%)"
+
+
+def _hsl_to_hex(hsl: str) -> str:
+    inside = hsl[hsl.index("(") + 1: hsl.index(")")]
+    h_deg, s_pct, l_pct = (float(part.strip(" %")) for part in inside.split(","))
+    r, g, b = colorsys.hls_to_rgb(h_deg / 360, l_pct / 100, s_pct / 100)
+    return f"#{round(r * 255):02x}{round(g * 255):02x}{round(b * 255):02x}"
+
+
+REGION_COLORS_HSL = {"Standard": _STANDARD_HSL}
+for _mode, _mapping in _OKABE_MAPS.items():
+    REGION_COLORS_HSL[_mode] = {region: _hex_to_hsl(hx) for region, hx in _mapping.items()}
+REGION_COLORS_HSL[GRAYSCALE_MODE] = {
+    region: f"hsl(0, 0%, {lightness}%)" for region, lightness in _GRAY_LIGHTNESS.items()
+}
+
+_SCALES = {
     "renewable": {
         "Standard": "Viridis",
         "Colorblind-Safe Universal": "Viridis",
         "Deuteranopia/Protanopia Safe": "Viridis",
         "Tritanopia Safe": "Plasma",
+        GRAYSCALE_MODE: "Greys",
     },
     "CO2": {
         "Standard": "Reds",
         "Colorblind-Safe Universal": "Reds",
         "Deuteranopia/Protanopia Safe": "Oranges",
         "Tritanopia Safe": "Plasma",
+        GRAYSCALE_MODE: "Greys",
     },
     "default": {
         "Standard": "Cividis",
         "Colorblind-Safe Universal": "Cividis",
         "Deuteranopia/Protanopia Safe": "Cividis",
         "Tritanopia Safe": "Cividis",
+        GRAYSCALE_MODE: "Greys",
     },
 }
 
-OKABE_ITO_HEX = ["#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7", "#000000"]
-
-# Per-mode line dash patterns for redundancy in line charts
-REGION_LINE_DASH = {
-    "Standard": {"Africa": "solid", "Asia": "solid", "Europe": "solid", "Americas": "solid", "Oceania": "solid"},
-    "Colorblind-Safe Universal": {"Africa": "solid", "Asia": "dot", "Europe": "dash", "Americas": "longdash", "Oceania": "dashdot"},
-    "Deuteranopia/Protanopia Safe": {"Africa": "solid", "Asia": "solid", "Europe": "dot", "Americas": "dash", "Oceania": "longdash"},
-    "Tritanopia Safe": {"Africa": "dot", "Asia": "dash", "Europe": "longdash", "Americas": "dashdot", "Oceania": "solid"},
-}
-
-# Per-mode marker symbols for redundancy in line/scatter charts
-# Using valid Plotly symbol names only: circle, square, diamond, triangle-up, triangle-down
-REGION_MARKER = {
-    "Standard": {"Africa": "circle", "Asia": "square", "Europe": "diamond", "Americas": "triangle-up", "Oceania": "triangle-down"},
-    "Colorblind-Safe Universal": {"Africa": "circle", "Asia": "square", "Europe": "diamond", "Americas": "triangle-up", "Oceania": "triangle-down"},
-    "Deuteranopia/Protanopia Safe": {"Africa": "circle", "Asia": "square", "Europe": "diamond", "Americas": "triangle-up", "Oceania": "triangle-down"},
-    "Tritanopia Safe": {"Africa": "circle", "Asia": "square", "Europe": "diamond", "Americas": "triangle-up", "Oceania": "triangle-down"},
+_REGION_DASH = {"Africa": "solid", "Americas": "longdash", "Asia": "dot", "Europe": "dash", "Oceania": "dashdot"}
+_REGION_MARKER = {
+    "Africa": "circle",
+    "Americas": "triangle-up",
+    "Asia": "square",
+    "Europe": "diamond",
+    "Oceania": "triangle-down",
 }
 
 
-def get_color_mode():
-    """Return the current color mode from session state."""
+def get_color_mode() -> str:
     st.session_state.setdefault("color_mode", "Standard")
     return st.session_state["color_mode"]
 
 
-def st_session_state_color_mode():
-    st.session_state.setdefault("color_mode", "Standard")
-    return st.session_state["color_mode"]
-
-
-def color_for_region(region, mode=None):
-    """Return the HSL color for a region under the given mode."""
-    if mode is None:
-        mode = st.session_state.get("color_mode", "Standard")
-    return REGION_COLORS.get(mode, REGION_COLORS["Standard"]).get(region, "hsl(0, 0%, 50%)")
-
-
-def get_continuous_scale(metric_family: str, mode: str | None = None) -> str:
-    """Return a Plotly continuous color scale name for the given metric family and mode."""
+def _resolve_mode(mode):
     if mode is None:
         mode = get_color_mode()
-    family_map = {
-        "renewable": SEQUENTIAL_SCALES["renewable"],
-        "CO2": SEQUENTIAL_SCALES["CO2"],
-    }
-    scales = family_map.get(metric_family, SEQUENTIAL_SCALES["default"])
-    return scales.get(mode, scales["Standard"])
+    return mode if mode in REGION_COLORS_HSL else "Standard"
 
 
-def get_metric_family(metric_key: str | None) -> str:
-    """Classify a metric key into a scale family for semantic color mapping."""
+@lru_cache(maxsize=None)
+def _hex_palette(mode: str) -> dict:
+    return {region: _hsl_to_hex(hsl) for region, hsl in REGION_COLORS_HSL[mode].items()}
+
+
+def get_region_hex_colors(mode=None) -> dict:
+    """{khu vực: mã hex} cho chế độ đang chọn. Dùng với color_discrete_map."""
+    return dict(_hex_palette(_resolve_mode(mode)))
+
+
+def get_region_hsl_colors(mode=None) -> dict:
+    return dict(REGION_COLORS_HSL[_resolve_mode(mode)])
+
+
+def get_metric_family(metric_key) -> str:
     if metric_key == "renewable":
         return "renewable"
     if metric_key in {"CO2", "no_renewable"}:
@@ -98,50 +159,14 @@ def get_metric_family(metric_key: str | None) -> str:
     return "default"
 
 
-def get_region_hex_colors(mode: str | None = None) -> dict[str, str]:
-    """Return a dict mapping region names to hex color strings for the given mode."""
-    if mode is None:
-        mode = get_color_mode()
-    hex_colors = {}
-    for region, hsl_str in REGION_COLORS.get(mode, REGION_COLORS["Standard"]).items():
-        # Standard HSL->RGB conversion (H in [0,360], S in [0,1], L in [0,1])
-        h_deg = float(hsl_str.lower().replace("hsl(", "").replace(")", "").split(",")[0])
-        s = float(hsl_str.lower().replace("hsl(", "").replace(")", "").split(",")[1].strip(" %")) / 100.0
-        l = float(hsl_str.lower().replace("hsl(", "").replace(")", "").split(",")[2].strip(" %")) / 100.0
-        h = h_deg / 360.0
-        if s == 0:
-            r = g = b = l
-        else:
-            def hue2rgb(p, q, t):
-                if t < 0:
-                    t += 1
-                if t > 1:
-                    t -= 1
-                if t < 1 / 6:
-                    return p + (q - p) * 6 * t
-                if t < 1 / 2:
-                    return q
-                if t < 2 / 3:
-                    return p + (q - p) * (2 / 3 - t) * 6
-                return p
-            q = l * (1 + s) if l < 0.5 else l + s - l * s
-            p = 2 * l - q
-            r = hue2rgb(p, q, h + 1 / 3)
-            g = hue2rgb(p, q, h)
-            b = hue2rgb(p, q, h - 1 / 3)
-        hex_colors[region] = f"#{int(round(r * 255)):02x}{int(round(g * 255)):02x}{int(round(b * 255)):02x}"
-    return hex_colors
+def get_continuous_scale(metric_family: str, mode=None) -> str:
+    scales = _SCALES.get(metric_family, _SCALES["default"])
+    return scales.get(_resolve_mode(mode), "Cividis")
 
 
-def get_region_dash(mode: str | None = None) -> dict:
-    """Return line dash mapping per region for the given mode."""
-    if mode is None:
-        mode = get_color_mode()
-    return REGION_LINE_DASH.get(mode, REGION_LINE_DASH["Standard"])
+def get_region_dash(mode=None) -> dict:
+    return dict(_REGION_DASH)
 
 
-def get_region_marker(mode: str | None = None) -> dict:
-    """Return marker symbol mapping per region for the given mode."""
-    if mode is None:
-        mode = get_color_mode()
-    return REGION_MARKER.get(mode, REGION_MARKER["Standard"])
+def get_region_marker(mode=None) -> dict:
+    return dict(_REGION_MARKER)
