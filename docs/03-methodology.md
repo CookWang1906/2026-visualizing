@@ -1,233 +1,231 @@
-# **Phương pháp xử lý và triển khai**
+# Phương pháp xử lý và triển khai
 
-## **1. Quy trình tổng quát (Pipeline)**
+## 1. Quy trình tổng quát
 
-```
-Raw Data (energy.csv)
+```text
+Dữ liệu thô
+ data/raw-data/energy.csv
         │
         ▼
-┌──────────────────┐
-│  Tiền xử lý      │  src/preprocessing.py
-│  - Drop Unnamed  │
-│  - Check alpha-3 │
-│  - Derived vars  │
-│  - Split 1960/2000
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│  EDA & Xuất báo cáo│  src/notebooks/01_EDA_1960-2019.ipynb
-│  - Missing analysis│  → eda/*.csv, eda/*.png
-│  - Distributions   │
-│  - Correlations    │
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│  Thiết kế Theme  │  app/config/theme.py
-│  - HSL color sys │
-│  - Colorblind-safe│
-│  - Dark mode lock│
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│  Xây dựng App    │  app/
-│  - Components    │
-│  - Tabs (3)      │
-│  - State mgmt    │
-└────────┬─────────┘
-         │
-         ▼
-┌──────────────────┐
-│  Kiểm thử        │  test/
-│  - Data integrity│
-│  - Function test │
-└──────────────────┘
+Tiền xử lý – src/preprocessing.py
+ - Kiểm tra các cột bắt buộc và kiểu dữ liệu
+ - Loại bỏ cột index thừa, chuẩn hóa khoảng trắng
+ - Chuyển đổi cột số; giữ giá trị không hợp lệ dưới dạng NaN
+ - Tạo biến dẫn xuất với phép chia an toàn
+        │
+        ▼
+Hai tập dữ liệu đã làm sạch
+ - energy-full-1960-2019.csv
+ - energy-dashboard-2000-2019.csv
+        │
+        ├──────────────► EDA và báo cáo
+        │                 notebooks / eda / docs
+        ▼
+Nạp dữ liệu – app/data/loader.py
+ - @st.cache_data
+        │
+        ▼
+Ứng dụng Streamlit – app/main.py
+ - Sidebar và cascading filters
+ - KPI
+ - Ba khu vực phân tích
+ - Theme và color modes
+        │
+        ▼
+Kiểm thử
+ - Unit tests cho statistics/preprocessing
+ - Kiểm tra tương tác và hiển thị thủ công
 ```
 
-## **2. Thiết kế màu sắc (Color System)**
+## 2. Hệ thống màu và giao diện
 
-### **2.1. Hệ màu HSL tùy chỉnh**
+### 2.1. Phân biệt hai hệ màu
 
-```python
-# Primary: Blue (#1493dd) - hành động, focus
-# Success: Green (#2ecc71) - renewable, positive
-# Warning: Yellow/Orange (#f1c40f, #f39c12) - transition
-# Danger: Red (#e74c3c, #c0392b) - CO2, fossil, negative
+Ứng dụng có hai lớp màu riêng:
 
-CUSTOM_COLOR_SCALE = [
-    [0.0, "#2ecc71"],   # Xanh lá - renewable cao
-    [0.2, "#a3e4d7"],   # Xanh nhạt
-    [0.4, "#f1c40f"],   # Vàng - trung bình
-    [0.6, "#f39c12"],   # Cam
-    [0.75, "#e67e22"],  # Cam đậm
-    [0.9, "#e74c3c"],   # Đỏ - CO2 cao
-    [1.0, "#c0392b"]    # Đỏ đậm - fossil fuel
-]
-```
+1. **Theme giao diện (Light/Dark):** điều khiển nền, surface, chữ, đường kẻ và màu nhấn của giao diện.
+2. **Color mode của dữ liệu:** điều khiển màu các khu vực và thang màu trong biểu đồ, phục vụ phân biệt nhóm dữ liệu và hỗ trợ các dạng khiếm khuyết nhận biết màu.
 
-Thang màu này được thiết kế để chuyển dần từ xanh lá (renewable cao, tích cực) qua vàng/cam (trung bình) đến đỏ (CO2 cao, tiêu cực). Mọi biểu đồ trong dashboard đều sử dụng thang màu này để đảm bảo tính nhất quán.
+Hai lựa chọn này độc lập với nhau. Người dùng chọn chế độ hiển thị Sáng/Tối và bảng màu biểu đồ riêng trong sidebar.
 
-Các bảng màu được định nghĩa bằng hệ màu HSL trong `app/config/color_modes.py` (ví dụ `"hsl(30, 90%, 55%)"`) và được chuyển sang hex khi render Plotly. Các chế độ:
+### 2.2. Theme giao diện Sáng/Tối
 
-| Chế độ | Bảng màu | Mục đích |
+`app/config/theme.py` định nghĩa hai palette tập trung:
+
+| Thành phần | Dark | Light |
 |---|---|---|
-| Standard | Hex hiện tại | Giao diện gốc |
-| Colorblind-Safe Universal | Okabe-Ito HSL | Cân bằng nhiều dạng CVD |
-| Deuteranopia/Protanopia Safe | Okabe-Ito HSL | Giảm nhầm đỏ-xanh |
-| Tritanopia Safe | Palette Tritan-safe HSL | Giảm nhầm xanh-vàng |
+| Nền chính (`bg`) | `#1E2127` | `#FFFFFF` |
+| Nền phụ (`surface`) | `#262A32` | `#F0F2F6` |
+| Đường kẻ (`rule`) | `#3A404B` | `#D6DCE5` |
+| Chữ chính (`text`) | `#FFFFFF` | `#31333F` |
+| Chữ phụ (`muted`) | `#A3ABB8` | `#5B6472` |
+| Accent | `#34D399` | `#059669` trong palette gốc; màu nút điều hướng có thể được tùy chỉnh riêng bằng CSS |
 
-Chế độ màu được chọn qua selectbox trong sidebar (dưới nút Reset), lưu vào `st.session_state["color_mode"]` và áp dụng cho toàn bộ biểu đồ, legend, màu region và tooltip. Mọi chart render nhận chế độ qua tham số thay vì hard-code màu trong từng tab.
+Chế độ được lưu trong `st.session_state["app_theme"]`, qua radio **Sáng/Tối** ở sidebar. `apply_theme()` đọc lựa chọn hiện tại và áp dụng CSS tương ứng. File `.streamlit/config.toml` khai báo theme nền mặc định của Streamlit; giao diện hai chế độ của ứng dụng được điều khiển bởi lựa chọn trong app, không phải bằng cách khóa toàn bộ ứng dụng ở Dark Mode.
 
-### **2.2. Kiểm thử khả năng tiếp cận**
+Thanh điều hướng ba chương được tạo bằng `st.segmented_control` trong `app/main.py`. CSS trong `theme.py` tùy chỉnh nền, màu chữ, trạng thái được chọn, trạng thái hover và bo góc để phù hợp với hai palette. Đây là một thành phần điều hướng ngang trong nội dung trang, không phải thanh điều hướng ghim bên phải.
 
-- **Colorblind-safe**: Test với Deuteranopia, Protanopia, Tritanopia (Coblis simulator).
-- **In trắng đen**: Contrast ratio ≥ 4.5:1 cho text, ≥ 3:1 cho UI elements.
-- **Dark mode cố định**: `@media (prefers-color-scheme: light)` override để ép giao diện tối ngay cả khi OS bật Light mode.
+### 2.3. Bảng màu cho biểu đồ
 
-### **2.3. Thiết kế cho người mù màu và Achromatopsia**
+`app/config/color_modes.py` cung cấp năm lựa chọn:
 
-Các sai lầm phổ biến gồm green-red cho renewable/CO₂, rainbow scale, nhãn KPI chỉ dựa vào màu và legend chỉ dựa trên màu. Hướng dẫn triển khai trong `colorblind_accessibility_guide.md` đề xuất:
-
-| Nhóm chế độ | Bảng màu/mẫu | Mục đích |
+| Chế độ | Cách xây dựng | Mục đích |
 |---|---|---|
-| Standard | Bảng màu hiện tại | Giữ giao diện gốc |
-| Universal | Okabe-Ito | Cân bằng khả năng đọc với nhiều dạng CVD |
-| Deuteranopia/Protanopia | Okabe-Ito + Cividis/PuOr | Giảm nhầm lẫn đỏ-xanh |
-| Tritanopia | Palette Tritan-safe + Cividis/RdBu | Giảm nhầm lẫn xanh-vàng |
+| `Standard` | Màu HSL tự thiết kế cho năm khu vực | Chế độ màu mặc định |
+| `Colorblind-Safe Universal` | Màu Okabe–Ito được quy đổi sang HSL | Tăng khả năng phân biệt với nhiều dạng CVD |
+| `Deuteranopia/Protanopia Safe` | Ánh xạ Okabe–Ito được lựa chọn riêng | Giảm phụ thuộc vào phân biệt đỏ – xanh lá |
+| `Tritanopia Safe` | Ánh xạ màu riêng, quy đổi sang HSL | Hỗ trợ phân biệt trong trường hợp tritanopia |
+| `Thang xám (in đen trắng)` | Các mức lightness khác nhau | Kiểm tra khả năng phân biệt khi hiển thị/in đơn sắc |
 
-Quy tắc triển khai bắt buộc:
+Màu rời rạc được ánh xạ cố định theo tên khu vực (`color_discrete_map`) thay vì phụ thuộc thứ tự xuất hiện của dữ liệu. Cách này giúp một khu vực giữ cùng màu giữa các biểu đồ và khi bộ lọc thay đổi.
 
-1. Toàn bộ Dashboard dùng một selector accessibility trong sidebar và lưu chế độ trong `st.session_state`.
-2. Không cache figure đã render với một bảng màu; phải truyền theme mode hoặc cache dữ liệu thay vì chart object.
-3. Không truyền ý nghĩa chỉ bằng màu. Line chart dùng line dash và marker; stacked/bar chart dùng pattern hoặc nhãn trực tiếp; scatter dùng shape.
-4. KPI dùng text hướng như `▲`/`▼` thay vì chỉ dùng delta đỏ/xanh.
-5. Categorical mapping phải cố định giữa các chart bằng `color_discrete_map`, không phụ thuộc thứ tự hàng dữ liệu.
-6. Seqential scale dùng Cividis/Greys/Plasma thay jet/rainbow; diverging scale dùng PuOr/RdBu thay RdYlGn.
-7. Text đạt ít nhất 4.5:1 contrast; graphical element đạt ít nhất 3:1 so với nền khi khả thi.
+Các kiểu nét và marker theo khu vực cũng được định nghĩa để bổ sung mã hóa ngoài màu sắc:
 
-Kiểm tra cần thực hiện bằng Chrome DevTools emulation cho Protanopia, Deuteranopia, Tritanopia và Achromatopsia. Ứng dụng cũng cần kiểm tra trên desktop/mobile và cả chế độ OS sáng/tối.
+- Africa: solid / circle
+- Americas: longdash / triangle-up
+- Asia: dot / square
+- Europe: dash / diamond
+- Oceania: dashdot / triangle-down
 
-## **3. Nguyên lý thiết kế trực quan (Visual Design Principles)**
+Thang liên tục được chọn theo họ chỉ số và color mode:
 
-### **3.1. Thuộc tính tiền chú ý (Pre-attentive Attributes)**
+| Họ chỉ số | Standard / Universal | Deuteranopia / Protanopia | Tritanopia | Thang xám |
+|---|---|---|---|---|
+| Renewable | Viridis | Viridis | Plasma | Greys |
+| CO₂ | Reds | Oranges | Plasma | Greys |
+| Chỉ số khác | Cividis | Cividis | Cividis | Greys |
 
-| Thuộc tính | Ứng dụng |
-|------------|----------|
-| **Màu sắc** | Phân biệt renewable (xanh) vs CO2 (đỏ) trên bản đồ |
-| **Kích thước** | Bubble scatter: dân số → kích thước điểm |
-| **Vị trí** | Choropleth map: giá trị → màu quốc gia; Scatter: GDP vs CO2 |
-| **Hình dạng** | Markers trên line chart phân biệt region |
+Không nên mặc định rằng mọi biểu đồ, KPI hoặc thành phần giao diện đều đổi màu theo color mode. KPI giữ cách trình bày trung tính; color mode chủ yếu phục vụ mã hóa dữ liệu trong biểu đồ.
 
-Các thuộc tính này giúp người dùng nắm bắt thông tin quan trọng trong vài mili-giây đầu tiên mà không cần đọc chi tiết.
+### 2.4. Accessibility và giới hạn kiểm chứng
 
-### **3.2. Nguyên lý Gestalt**
+Các nguyên tắc được áp dụng:
 
-| Định luật | Ứng dụng |
-|-----------|----------|
-| **Gần gũi** | Gom KPI cards cùng hàng, gom controls sidebar |
-| **Tương đồng** | Cùng màu gradient cho controls, KPI, sidebar |
-| **Khép kín** | Card containers cho KPI, charts, data tables |
-| **Liên tục** | Line chart xu hướng 2000–2019, colorbar liên tục |
+- Không truyền tải thông tin chỉ bằng màu khi có thể bổ sung nhãn, marker hoặc line dash.
+- Dùng sequential scales như Viridis, Cividis, Plasma và Greys theo ngữ cảnh thay vì rainbow/jet.
+- Dùng mũi tên và nội dung text cho delta KPI, không chỉ dùng màu xanh/đỏ.
+- Duy trì màu khu vực nhất quán giữa các biểu đồ bằng ánh xạ theo tên.
 
-### **3.3. Tỷ lệ Data-Ink Ratio**
+Các chế độ màu đã được triển khai trong ứng dụng, nhưng không đồng nghĩa toàn bộ khả năng tiếp cận đã được chứng nhận. Việc mô phỏng Protanopia, Deuteranopia, Tritanopia, Achromatopsia và đo contrast ratio theo WCAG cần có minh chứng riêng. Không ghi nhận các ngưỡng tương phản hoặc kết quả mô phỏng là đã đạt nếu chưa đo thực tế.
 
-- Loại bỏ: grid lines dư thừa, background trắng, border dày, legend thừa.
-- Giữ: data marks, axis ticks tối thiểu, hover tooltip chi tiết.
-- Target: Data-ink ratio > 0.8.
+## 3. Nguyên lý thiết kế trực quan
 
-## **4. Kiến trúc thành phần (Component Architecture)**
+### 3.1. Thuộc tính tiền chú ý (Pre-attentive Attributes)
 
-### **4.1. State Management**
+| Thuộc tính | Cách sử dụng |
+|---|---|
+| Màu sắc | Phân biệt khu vực hoặc thể hiện mức độ của một chỉ số trên thang liên tục |
+| Kích thước | Thể hiện quy mô dân số trong scatter plot khi cấu hình biểu đồ sử dụng size |
+| Vị trí | So sánh giá trị trên trục của bar/line/scatter; thể hiện vị trí quốc gia trên bản đồ |
+| Hình dạng | Marker khác nhau để bổ sung phân biệt khu vực trong biểu đồ đường |
+| Độ dài | So sánh giá trị trong các biểu đồ cột |
 
-```python
-# Sidebar trả về dict filters
-filters = render_sidebar(df_dash)
-# keys: year, region, sub_region, country, metric_key
+### 3.2. Nguyên lý Gestalt
 
-# Filtering tập trung ở main.py
-filtered_df = df_dash[df_dash["year"] == selected_year].copy()
-if selected_region != "Tất cả": ...
-if selected_sub_region != "Tất cả": ...
-if selected_country != "Tất cả": ...
-```
+| Nguyên lý | Ứng dụng trong dashboard |
+|---|---|
+| Gần gũi (Proximity) | Gom bộ lọc trong sidebar, KPI cùng hàng và nội dung theo từng chương |
+| Tương đồng (Similarity) | Dùng nhất quán màu, kiểu chữ và cấu trúc cho các thành phần cùng vai trò |
+| Khép kín (Closure) | Dùng nhóm/container và đường phân cách để xác định khu vực nội dung |
+| Liên tục (Continuity) | Line chart thể hiện xu hướng theo thời gian; thang màu liên tục thể hiện độ lớn của chỉ số |
 
-Thiết kế này tách biệt việc thu thập input (sidebar) và áp dụng filter (main.py), giúp code dễ bảo trì và test.
+### 3.3. Data-Ink Ratio
 
-### **4.2. Lọc ngang (Cascading Filters)**
+Thiết kế hướng đến giảm thành phần trang trí không hỗ trợ đọc dữ liệu: hạn chế grid line, viền nặng và legend dư thừa; ưu tiên data marks, nhãn, trục cần thiết và hover tooltip. Chưa có phép đo định lượng để khẳng định một giá trị Data-Ink Ratio cụ thể.
 
-1. **Year** → slider (2000–2019, mặc định 2019).
-2. **Region** → selectbox (5 regions + "Tất cả").
-3. **Sub-region** → selectbox (phụ thuộc region, 17 sub-regions + "Tất cả").
-4. **Country** → selectbox (phụ thuộc sub-region, 198 countries + "Tất cả").
-5. **Metric** → selectbox (7 chỉ số từ METRIC_LABELS).
+## 4. Kiến trúc thành phần và quản lý trạng thái
 
-Mỗi cấp lọc đều cập nhật danh sách tùy chọn của cấp tiếp theo, tạo trải nghiệm mượt mà.
+### 4.1. Phân tách trách nhiệm
 
-### **4.3. Reset logic**
+- `sidebar.py`: thu thập giá trị bộ lọc, bảng màu và chế độ hiển thị.
+- `main.py`: áp dụng bộ lọc dữ liệu, tạo KPI và gọi nội dung chương tương ứng.
+- `tabs/`: chứa logic trình bày từng nhóm phân tích.
+- `theme.py`: quản lý palette giao diện, CSS và theme cho Plotly.
+- `color_modes.py`: quản lý ánh xạ màu và kiểu nét/marker theo khu vực.
+- `loader.py`: nạp hai tập dữ liệu đã làm sạch và cache kết quả.
+- `statistics.py`: gom các phép tính thống kê dùng bởi biểu đồ.
 
-```python
-def _reset_filters():
-    st.session_state["year_slider"] = 2019
-    st.session_state["region_select"] = "Tất cả"
-    st.session_state["subregion_select"] = "Tất cả"
-    st.session_state["country_select"] = "Tất cả"
-    st.session_state["metric_select"] = list(METRIC_LABELS.keys())[0]
-```
+### 4.2. Cascading Filters
 
-Một nút bấm đưa toàn bộ bộ lọc về trạng thái mặc định.
+Thứ tự bộ lọc:
 
-## **5. Các biểu đồ chuyên biệt**
+1. **Năm:** slider, phạm vi dashboard 2000–2019, mặc định 2019.
+2. **Khu vực:** selectbox gồm các khu vực và lựa chọn “Tất cả”.
+3. **Tiểu khu vực:** danh sách phụ thuộc khu vực.
+4. **Quốc gia:** danh sách phụ thuộc khu vực/tiểu khu vực.
+5. **Chỉ số:** lựa chọn từ `METRIC_LABELS`.
 
-### **5.1. Tab 1: Bản đồ và chiến lược**
+`render_sidebar()` trả về dictionary bộ lọc; `main.py` áp dụng các điều kiện lên DataFrame và truyền dữ liệu đã lọc tới các hàm render tab.
 
-| Biểu đồ | Thư viện | Cấu hình chính |
-|---------|----------|----------------|
-| **Choropleth Map** | `px.choropleth` | `locations="alpha-3"`, `color=metric`, `projection="natural earth"`, custom hover |
-| **Top 10 Bar** | `px.bar` | Horizontal, `color_continuous_scale=CUSTOM_COLOR_SCALE`, sort ascending |
-| **Country Time Series** | `px.bar` | Chỉ hiện khi chọn 1 quốc gia, x=year, y=metric |
+### 4.3. Session state và Reset
 
-### **5.2. Tab 2: Chuỗi thời gian và tương quan**
+Các key trạng thái chính trong phần code đã cung cấp:
 
-| Biểu đồ | Thư viện | Cấu hình chính |
-|---------|----------|----------------|
-| **Line Chart** | `px.line` | Group by year+region, mean(metric), markers=True, discrete color sequence |
-| **Scatter GDP vs CO2** | `px.scatter` | log_x, log_y, size=Population, color=region, hover=name |
+| Key | Mục đích |
+|---|---|
+| `year_slider` | Năm đang chọn |
+| `region_select` | Khu vực |
+| `subregion_select` | Tiểu khu vực |
+| `country_select` | Quốc gia |
+| `metric_select` | Chỉ số |
+| `color_mode` | Chế độ màu biểu đồ |
+| `app_theme` | Chế độ Sáng/Tối |
+| `section` | Chương đang hiển thị |
 
-### **5.3. Tab 3: Kiểm định dữ liệu thiếu**
+Nút Reset đưa các bộ lọc dữ liệu về mặc định. Theo logic trong `sidebar.py`, Reset giữ nguyên `color_mode` và `app_theme` để không làm thay đổi tùy chọn giao diện của người dùng.
 
-| Biểu đồ | Thư viện | Cấu hình chính |
-|---------|----------|----------------|
-| **Missing % Bar** | `px.bar` | x=variable name, y=missing %, color=missing %, range_y=[0,100] |
-| **Missing Time Series** | `px.line` | Group by year, mean missing % cho 3 biến chính |
+## 5. Các biểu đồ và phép phân tích
 
-## **6. Xử lý sự cố và tối ưu**
+### 5.1. Tab 1 – Bản đồ và chiến lược
 
-### **6.1. Light Mode Fix**
+| Thành phần | Kỹ thuật chính | Mục đích |
+|---|---|---|
+| Choropleth | Plotly Express `px.choropleth`, `locations="alpha-3"`, projection Natural Earth | Thể hiện phân bố địa lý theo chỉ số |
+| Xếp hạng tiểu khu vực | Bar chart ngang và bảng số liệu | So sánh giá trị trung bình giữa tiểu khu vực |
+| Top 10 | Bar chart ngang, sắp xếp theo giá trị và nhãn trực tiếp | Xác định các quốc gia có giá trị cao/thấp theo chỉ số |
+| Quốc gia được chọn | Bar chart theo năm và đường xu hướng nếu có | Xem diễn biến của một quốc gia trong giai đoạn dashboard |
 
-```css
-@media (prefers-color-scheme: light) {
-    /* Force dark colors on all Streamlit components */
-    [data-baseweb="select"] > div,
-    [data-testid="stMetric"],
-    [data-testid="stDataFrame"],
-    .stTabs [data-baseweb="tab"] { ... }
-}
-```
+### 5.2. Tab 2 – Chuỗi thời gian và tương quan
 
-Streamlit mặc định chuyển sang light mode khi OS bật light theme, phá vỡ color encoding. CSS override này ép buộc mọi component giữ giao diện tối.
+| Thành phần | Kỹ thuật chính | Mục đích |
+|---|---|---|
+| Line chart | Nhóm theo năm/khu vực, marker và màu rời rạc | Quan sát xu hướng theo thời gian |
+| Scatter GDP – CO₂ | Scatter plot, log scale, size theo Population nếu cấu hình | Quan sát mối liên hệ giữa GDP và phát thải |
+| Histogram | Phân phối tần suất/tỷ lệ, mean/median và tùy chọn log scale | Quan sát hình dạng phân phối |
+| Boxplot | Median, IQR và outlier theo quy tắc 1,5 × IQR | So sánh độ phân tán và điểm ngoại lệ |
+| Confidence interval | CI 95% cho trung bình theo nhóm; không vẽ khi cỡ mẫu không đủ | Thể hiện mức độ không chắc chắn của ước lượng trung bình |
+| Correlation | Pearson/Spearman, p-value và số quan sát theo cặp | Định lượng mức độ tương quan, không suy diễn nhân quả |
+| Regression band | Hồi quy log–log và dải tin cậy khi được cấu hình | Mô tả xu hướng quan hệ trong dữ liệu |
 
-### **6.2. Performance**
+`prediction_interval_95` có trong module thống kê nhưng theo phạm vi ứng dụng được mô tả, chưa được dùng để hiển thị dự báo trong dashboard.
 
-- `@st.cache_data` cho `load_data()` – chỉ đọc CSV 1 lần/session.
-- `filtered_df` copy() tránh SettingWithCopyWarning.
-- Plotly `width="stretch"` responsive.
+### 5.3. Tab 3 – Độ tin cậy và dữ liệu thiếu
 
-### **6.3. Accessibility**
+| Thành phần | Kỹ thuật chính | Mục đích |
+|---|---|---|
+| Bảng missing | Tính tỷ lệ thiếu theo biến | Định lượng độ phủ dữ liệu |
+| Missing bar chart | Bar chart với trục tỷ lệ 0–100% | So sánh mức độ thiếu giữa các biến |
+| Missing time series | Tổng hợp tỷ lệ thiếu theo năm cho các biến trọng tâm | Nhận diện giai đoạn dữ liệu bị thiếu tập trung |
 
-- **Selector chế độ màu**: Sidebar có selectbox "Chế độ màu (tính năng đạm thị)" (Standard / Colorblind-Safe Universal / Deuteranopia/Protanopia Safe / Tritanopia Safe), lưu trong `st.session_state["color_mode"]` và áp dụng cho toàn bộ chart, legend, màu region, tooltip. Không cache figure với màu cũ; dữ liệu được cache, figure render lại khi chế độ thay đổi.
-- **Không chỉ bằng màu**: Line chart dùng line dash và marker; stacked/bar dùng pattern hoặc nhãn trực tiếp; scatter dùng shape cùng màu; KPI dùng `▲`/`▼` và text.
-- **SVG icons thay emoji** (cross-platform, scalable).
-- **Semantic HTML** cho back-to-top (`<a href="#top">`).
-- **Focus visible states** cho interactive elements.
+## 6. Xử lý sự cố, tối ưu và triển khai
+
+### 6.1. Theme và cấu hình
+
+Theme giao diện được áp dụng bằng CSS do ứng dụng quản lý, dựa trên lựa chọn Sáng/Tối trong sidebar. Không sử dụng mô tả “Dark Mode cố định” hoặc giả định rằng ứng dụng tự ép giao diện tối theo chế độ hệ điều hành.
+
+`config.toml` cung cấp theme nền mặc định cho Streamlit; các màu tùy chỉnh riêng của ứng dụng được định nghĩa tập trung trong `theme.py`.
+
+### 6.2. Hiệu năng
+
+- Dùng `@st.cache_data` cho bước nạp dữ liệu để tránh đọc CSV lặp lại không cần thiết.
+- Tách dữ liệu và hàm tính toán khỏi thành phần render để dễ bảo trì và kiểm thử.
+- Dùng `width="stretch"` và cấu hình responsive của Plotly cho biểu đồ.
+- KPI card được dựng bằng `components.html`; các số liệu được định dạng trước khi đưa vào template HTML/JavaScript.
+
+### 6.3. Kiểm thử
+
+- Unit tests tập trung vào các hàm thống kê như CI, khoảng dự báo, tương quan và định dạng.
+- Pipeline preprocessing kiểm tra sự hiện diện của cột bắt buộc, tính hợp lệ của `year`, chuyển đổi các cột số và phép tính biến dẫn xuất.
+- Trong `preprocessing.py` hiện tại, mã `alpha-3` chỉ được yêu cầu có mặt trong schema; chưa có bước xác thực giá trị theo ISO 3166-1 alpha-3.
+- AppTest và kiểm thử thủ công được dùng để kiểm tra luồng filter, chuyển chương và render các thành phần.
+- Kết quả kiểm thử cần được ghi theo số test thực tế của lần chạy; không suy rộng một lần chạy thành bảo đảm cho mọi thiết bị hoặc mọi trình duyệt.

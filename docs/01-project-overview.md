@@ -1,116 +1,170 @@
-# **Tổng quan dự án: Trực quan hóa chuyển dịch năng lượng, phát thải CO₂ và độ tin cậy dữ liệu toàn cầu (1960–2019)**
+# Tổng quan dự án: Trực quan hóa chuyển dịch năng lượng, phát thải CO₂ và độ tin cậy dữ liệu toàn cầu (1960–2019)
 
-## **1. Thông tin chung**
+## 1. Thông tin chung
 
 | Thuộc tính | Chi tiết |
-|------------|----------|
+|---|---|
 | **Học phần** | Trực quan hóa dữ liệu (858018) |
-| **Nền tảng triển khai** | Streamlit + Plotly |
-| **Môi trường chạy** | Localhost, Streamlit Cloud |
-| **Ngôn ngữ** | Python 3.11+ |
-| **Deploy** | Streamlit Cloud (tự động từ GitHub main branch) |
+| **Nền tảng** | Streamlit, Plotly, Pandas và Python |
+| **Môi trường chạy** | Localhost và Streamlit Community Cloud |
+| **Phiên bản Python** | Python 3.11+ (theo cấu hình dự án) |
+| **Điểm chạy ứng dụng** | `streamlit run app/main.py` |
+| **Triển khai** | Streamlit Community Cloud, kết nối GitHub branch `main` |
+| **Phạm vi dữ liệu** | 1960–2019; phần lớn phân tích tương tác tập trung vào 2000–2019 |
 
-## **2. Bối cảnh và mục tiêu**
+## 2. Bối cảnh và mục tiêu
 
-Dự án xây dựng một Dashboard tương tác phục vụ hai đối tượng người dùng thông qua hai User Stories:
+Dự án xây dựng một dashboard tương tác để khám phá chuyển dịch năng lượng, phát thải CO₂ và chất lượng dữ liệu ở cấp quốc gia/vùng lãnh thổ. Dashboard phục vụ hai nhóm nhu cầu chính thông qua hai User Stories.
 
-### User Story 1 – Cấp hoạch định chiến lược năng lượng và khí hậu
+### User Story 1 – Hoạch định chiến lược năng lượng và khí hậu
 
-> *"Là Giám đốc hoạch định chiến lược năng lượng và khí hậu, tôi muốn tương tác với bản đồ thế giới (mặc định năm 2019), bộ lọc theo năm, khu vực (region/sub-region) và các chỉ số chuyển dịch năng lượng (renewable %, CO2, CO2_per_capita) để so sánh mức độ xanh hóa năng lượng và xác định các quốc gia/khu vực trọng điểm cần ưu tiên chính sách."*
+> Là người phụ trách hoạch định chiến lược năng lượng và khí hậu, tôi muốn tương tác với bản đồ thế giới, lọc theo năm, khu vực và chỉ số để so sánh tình hình phát thải, mức độ sử dụng năng lượng tái tạo và xác định các quốc gia/khu vực cần được quan tâm.
 
-### User Story 2 – Cấp chuyên viên phân tích dữ liệu và kiểm định thống kê
+**Giải pháp:** Tab **Bản đồ và chiến lược**, gồm bản đồ Choropleth, bộ lọc dạng phân cấp, xếp hạng tiểu khu vực, Top 10 quốc gia và biểu đồ theo thời gian khi chọn một quốc gia.
 
-> *"Là Chuyên viên phân tích dữ liệu kinh tế - năng lượng, tôi muốn quan sát trực quan phân phối, độ biến thiên, khoảng tin cậy thống kê, mối tương quan giữa GDP - Population - CO2 - total_electricity cũng như tỷ lệ dữ liệu thiếu (Missing values) qua toàn bộ giai đoạn 1960–2019 để đánh giá độ tin cậy của dữ liệu và phát hiện các điểm bất thường trước khi ra quyết định."*
+### User Story 2 – Phân tích dữ liệu và kiểm định thống kê
+
+> Là chuyên viên phân tích dữ liệu kinh tế – năng lượng, tôi muốn quan sát phân phối, độ biến thiên, khoảng tin cậy, mối tương quan giữa GDP, dân số, CO₂ và sản lượng điện, đồng thời kiểm tra tỷ lệ dữ liệu thiếu để đánh giá mức độ phù hợp của dữ liệu cho phân tích.
+
+**Giải pháp:** Tab **Chuỗi thời gian và tương quan** và tab **Độ tin cậy và dữ liệu thiếu**, kết hợp biểu đồ mô tả, thống kê tương quan, khoảng tin cậy và phân tích missing values.
 
 ### Phạm vi phân tích
 
-- Đơn vị quan sát là quốc gia hoặc vùng lãnh thổ trong từng năm.
-- Phạm vi thời gian đầy đủ là 1960–2019; Dashboard chuyên sâu chủ yếu sử dụng 2000–2019.
-- Các chỉ số chính bao gồm CO₂, GDP, dân số, sản lượng điện và tỷ trọng renewable/no-renewable.
-- Sản phẩm nhắm tới hai vai trò: ban hoạch định chiến lược và chuyên viên phân tích dữ liệu.
-- Phân tích không thay thế quyết định chính sách và không suy diễn quan hệ nhân quả chỉ từ tương quan.
+- Đơn vị quan sát: quốc gia hoặc vùng lãnh thổ theo từng năm.
+- Dữ liệu đầy đủ theo thiết kế: 1960–2019; dashboard phân tích chính chủ yếu dùng 2000–2019.
+- Các biến gồm CO₂, GDP, dân số, sản lượng điện, tỷ trọng năng lượng tái tạo và không tái tạo cùng các biến bình quân đầu người.
+- Dashboard hỗ trợ khám phá và mô tả dữ liệu; không thay thế quyết định chính sách và không suy diễn quan hệ nhân quả chỉ từ tương quan.
 
-### Cấu trúc báo cáo tổng kết
+## 3. Ánh xạ chuẩn đầu ra học phần (CLOs)
 
-Các phần báo cáo có thể được tổ chức theo bố cục sau:
+| CLO | Nội dung áp dụng trong dự án | Trạng thái theo phạm vi hiện tại |
+|---|---|---|
+| **CLO1** | Phân loại dữ liệu định danh, thứ tự, tỷ lệ, thời gian và không gian; xây dựng quy trình từ dữ liệu thô đến dữ liệu trực quan hóa | Đã triển khai trong mô hình dữ liệu và pipeline; cần đối chiếu lại schema khi thay dữ liệu nguồn |
+| **CLO2** | Áp dụng thuộc tính tiền chú ý, nguyên lý Gestalt và giảm chi tiết trang trí không phục vụ đọc dữ liệu | Đã áp dụng trong bố cục và lựa chọn mã hóa; chưa đo định lượng Data-Ink Ratio |
+| **CLO3** | Thiết kế hệ màu theo HSL và cung cấp các lựa chọn hỗ trợ người có dạng khiếm khuyết nhận biết màu | Đã triển khai 5 chế độ màu; kiểm thử mô phỏng CVD và đo tương phản chưa có đầy đủ minh chứng |
+| **CLO4** | Xây dựng biểu đồ không gian, chuỗi thời gian và tương quan | Đã triển khai Choropleth, line chart và scatter plot |
+| **CLO5** | Trực quan hóa phân phối, khoảng tin cậy và dữ liệu thiếu | Đã triển khai histogram, boxplot, CI 95% và các góc nhìn missing data; prediction interval chưa được đưa vào biểu đồ ứng dụng |
+| **CLO6** | Xây dựng dashboard tương tác đáp ứng hai User Stories | Đã xây dựng ứng dụng với ba khu vực phân tích và các bộ lọc tương tác |
 
-1. Giới thiệu, lý do chọn đề tài và mục tiêu.
-2. Bối cảnh dữ liệu, nguồn dữ liệu, phạm vi và phân loại kiểu dữ liệu.
-3. Quy trình thu thập, tiền xử lý, EDA và xây dựng Dashboard.
-4. Hai User Stories và wireframe/giải pháp trực quan.
-5. Nguyên lý thị giác, Gestalt, tỷ lệ dữ liệu-mực và hệ màu.
-6. Kết quả từng tab, KPI, biểu đồ và thống kê.
-7. Kiểm thử dữ liệu, User Acceptance Test và đánh giá chất lượng.
-8. Hạn chế, nguyên nhân, giải pháp tạm thời và hướng phát triển.
-9. Kết luận, trả lời hai User Stories và đề xuất chuyển giao.
+## 4. Công nghệ và kiến trúc
 
-## **3. Ánh xạ chuẩn đầu ra học phần (CLOs)**
+### 4.1. Cấu trúc mã nguồn chính
 
-| CLO | Mô tả | Trạng thái |
-|-----|-------|------------|
-| **CLO1** | Phân loại đúng kiểu dữ liệu (Định danh, Thứ tự, Tỉ lệ, Thời gian, Không gian) và chuẩn hóa quy trình xử lý dữ liệu từ thô đến trực quan hóa | Hoàn thành |
-| **CLO2** | Áp dụng thuộc tính tiền chú ý (Pre-attentive attributes), nguyên lý Gestalt và tối ưu tỷ lệ dữ liệu – mực (Data-ink ratio) | Hoàn thành |
-| **CLO3** | Thiết kế bảng màu dựa trên hệ màu HSL theo đúng ngữ cảnh dữ liệu, đảm bảo tính tiếp cận cho người mù màu theo từng nhóm khiếm thị (chưa kiểm chứng in trắng đen) | Hoàn thành |
-| **CLO4** | Xây dựng biểu đồ chuyên biệt cho tương quan, phân tán, chuỗi thời gian (2000–2019) và dữ liệu không gian (bản đồ Choropleth theo mã alpha-3) | Hoàn thành |
-| **CLO5** | Trực quan hóa phân phối, sự không chắc chắn/khoảng tin cậy thống kê và tỷ lệ dữ liệu thiếu (1960–2019) | Hoàn thành |
-| **CLO6** | Hoàn thiện giải pháp Dashboard tương tác giải quyết bài toán thực tế cho 2 User Stories | Hoàn thành |
-
-## **4. Công nghệ và kiến trúc**
-
-```
-app/
-├── main.py                      # Orchestration: setup page, load data, sidebar, KPI, tabs
-├── config/
-│   ├── theme.py                 # CSS theme, Plotly theme, SVG icons, color system
-│   ├── color_modes.py           # HSL palettes per accessibility mode (Standard, Colorblind-Safe Universal, Deuteranopia/Protanopia Safe, Tritanopia Safe)
-│   └── settings.py              # Paths: DATA_DIR, DASH_PATH, FULL_PATH
+```text
+project/
+├── app/
+│   ├── main.py                         # Điểm chạy, điều phối dữ liệu, KPI và các tab
+│   ├── components/
+│   │   ├── kpi.py                      # Các thẻ KPI và mức thay đổi so với năm trước
+│   │   ├── sidebar.py                  # Bộ lọc dữ liệu, bảng màu và lựa chọn Sáng/Tối
+│   │   └── tabs/
+│   │       ├── tab_map.py              # Bản đồ và phân tích theo quốc gia/khu vực
+│   │       ├── tab_timeseries.py       # Chuỗi thời gian, tương quan và phân phối
+│   │       └── tab_missing.py          # Phân tích dữ liệu thiếu
+│   ├── config/
+│   │   ├── theme.py                    # Palette giao diện, CSS và theme cho Plotly
+│   │   ├── color_modes.py               # Bảng màu vùng và thang màu theo chế độ
+│   │   └── settings.py                  # Đường dẫn tới dữ liệu đã làm sạch
+│   └── data/
+│       └── loader.py                   # Nạp dữ liệu và cache
+├── src/
+│   ├── preprocessing.py                # Tiền xử lý dữ liệu nguồn
+│   └── statistics.py                   # Các hàm thống kê và khoảng tin cậy
+├── tests/
+│   ├── test_statistics.py              # Kiểm thử các hàm thống kê
+│   └── test_preprocessing.py            # Kiểm thử pipeline tiền xử lý (nếu có trong bản hiện tại)
 ├── data/
-│   └── loader.py                # @st.cache_data load_data() -> (df_dash, df_full)
-├── components/
-│   ├── sidebar.py               # render_sidebar() -> dict filters + color mode selector (below Reset)
-│   ├── kpi.py                   # render_kpi() + delta so sánh năm trước
-│   └── tabs/
-│       ├── tab_map.py           # Tab 1: Choropleth map + sub-region ranking bars + data table + Top 10 + country bars 2000-2019 with trend line
-│       ├── tab_timeseries.py    # Tab 2: Line chart (2000-2019) + Scatter GDP vs CO2 + Histogram/Boxplot + CI/Correlation
-│       └── tab_missing.py       # Tab 3: Missing data analysis (1960-2019)
-src/
-├── statistics.py                # clean_numeric_series, distribution_summary, prepare_distribution_frame,
-│                               # group_distribution_summaries, confidence_interval_95, group_mean_ci,
-│                               # regression_confidence_band, correlation_pair(s), prediction_interval_95,
-│                               # format_ci_tooltip, format_metric_value
-tests/
-└── test_statistics.py           # Unit tests for statistics module (27 tests)
+│   ├── raw-data/
+│   └── cleaned-data/
+├── assets/
+├── docs/
+├── .streamlit/
+│   └── config.toml                     # Theme nền mặc định của Streamlit
+└── requirements.txt
 ```
 
-### Bảng ánh xạ chức năng — file code — minh chứng
+### 4.2. Ánh xạ chức năng – mã nguồn – minh chứng
 
-| Chức năng | File code chính | Minh chứng |
-|-----------|-----------------|------------|
-| Nạp dữ liệu + cache | `app/data/loader.py`, `app/config/settings.py` | AppTest chạy `app/main.py` không exception |
-| Bộ lọc cascading + Reset (giữ chế độ màu) | `app/components/sidebar.py` | AppTest chuyển chế độ màu/quốc gia không lỗi |
-| KPI + delta dạng text, ẩn thẻ đếm khi chọn 1 quốc gia | `app/components/kpi.py`, `app/config/theme.py` | AppTest: 4 KPI ở "Tất cả", 3 KPI khi chọn Vietnam, delta thuần số |
-| Bản đồ choropleth + thang màu theo họ chỉ số/mode | `app/components/tabs/tab_map.py`, `app/config/color_modes.py` | AppTest không exception ở cả 4 chế độ đã thử chuyển đổi |
-| Xếp hạng tiểu khu vực (cột ngang) + bảng số liệu | `app/components/tabs/tab_map.py` | AppTest "Tất cả": bảng 17 dòng (Tiểu khu vực/Khu vực/Giá trị trung bình/Số quốc gia) |
-| Top 10 quốc gia (nhãn số trực tiếp) | `app/components/tabs/tab_map.py` | AppTest nhánh "Tất cả" không lỗi |
-| Biểu đồ quốc gia 2000–2019 (cột + số trên cột + đường xu hướng) | `app/components/tabs/tab_map.py` | AppTest Vietnam: hiện caption đường xu hướng, không exception |
-| Line/Scatter/Histogram/Boxplot + CI 95% + tương quan | `app/components/tabs/tab_timeseries.py`, `src/statistics.py` | `tests/test_statistics.py` trong bộ 27 tests pass |
-| Missing data (bảng, bar 0–100%, line theo năm) | `app/components/tabs/tab_missing.py` | AppTest render đủ 3 dạng; `tests/test_preprocessing.py` pass |
-| Chế độ màu (4 mode, không còn Greyscale) | `app/config/color_modes.py`, `app/config/theme.py` | Chọn mode làm đổi màu biểu đồ các tab (đã kiểm chứng chuyển mode bằng AppTest) |
+| Chức năng | File chính | Minh chứng/ghi chú |
+|---|---|---|
+| Nạp dữ liệu và cache | `app/data/loader.py`, `app/config/settings.py` | Nạp hai tập dữ liệu dashboard và toàn dải thời gian |
+| Bộ lọc phân cấp và Reset | `app/components/sidebar.py` | Reset năm, khu vực, tiểu khu vực, quốc gia và chỉ số; giữ lựa chọn giao diện/bảng màu |
+| KPI và delta | `app/components/kpi.py` | Hiển thị số quốc gia khi không chọn riêng một quốc gia; các KPI còn lại có delta so với năm trước khi đủ dữ liệu |
+| Giao diện Sáng/Tối | `app/config/theme.py`, `app/components/sidebar.py` | Người dùng chọn chế độ hiển thị trong sidebar; màu được lấy từ `PALETTES` |
+| Điều hướng ba chương | `app/main.py`, `app/config/theme.py` | `st.segmented_control` theo chiều ngang, có CSS tùy chỉnh theo theme |
+| Bản đồ và xếp hạng | `app/components/tabs/tab_map.py`, `app/config/color_modes.py` | Choropleth, xếp hạng tiểu khu vực, Top 10 và biểu đồ quốc gia |
+| Chuỗi thời gian và thống kê | `app/components/tabs/tab_timeseries.py`, `src/statistics.py` | Line, scatter, histogram, boxplot, CI và tương quan |
+| Dữ liệu thiếu | `app/components/tabs/tab_missing.py` | Bảng tỷ lệ thiếu, bar chart và chuỗi thời gian missingness |
+| Hệ màu | `app/config/color_modes.py` | 5 lựa chọn: Standard, 3 chế độ CVD và thang xám |
 
-## **5. Tính năng nổi bật**
+## 5. Tính năng chính
 
-- **Dark theme cố định**: Giao diện tối nhất quán dù hệ điều hành bật Light mode.
-- **Bộ lọc Cascading**: Year → Region → Sub-region → Country → Metric.
-- **KPI có delta**: So sánh % thay đổi so với năm trước (năm 2000 không so sánh).
-- **Bản đồ Choropleth tương tác**: Hover chi tiết, lọc không gian, color scale gradient.
-- **Biểu đồ quốc gia đơn lẻ**: Khi chọn 1 quốc gia, hiển thị time series 2000–2019 thay vì Top 10.
-- **Phân tích missing data**: Bảng %, bar chart, time series missingness 1960–2019.
-- **Responsive**: Back-to-top button, smooth scroll, mobile-friendly sidebar.
-- **Chế độ màu tuỳ chọn (màu đạm thị)**: Selectbox "Chế độ màu (tính năng đạm thị)" đặt sau nút Reset trong sidebar với 4 lựa chọn: Standard, Colorblind-Safe Universal (Okabe-Ito), Deuteranopia/Protanopia Safe, Tritanopia Safe; bảng màu HSL được lưu trong `st.session_state["color_mode"]` và truyền vào các biểu đồ ở cả 3 tab (thang liên tục theo họ chỉ số ở Tab 1; màu/dash/marker theo khu vực ở Tab 2–3), riêng KPI giữ màu trung tính kèm số delta dạng text.
-- **Hướng dẫn đọc biểu đồ**: Trang hiển thị hướng dẫn đọc dữ liệu (hover vào biểu đồ để xem giá trị, điểm ngoài cục trong Boxplot là outlier theo 1.5×IQR, tooltip scatter hiển thị Mean/95% CI/n).
-- **Unit tests cho statistics**: `tests/test_statistics.py` (27 tests) bao gồm CI 95%, prediction interval, correlation, formatting.
+### 5.1. Bộ lọc phân cấp (Sidebar)
 
-## **6. Triển khai (Deployment)**
+```text
+Năm (2000–2019)
+    → Khu vực (Region)
+        → Tiểu khu vực (Sub-region)
+            → Quốc gia (Country)
+                → Chỉ số (Metric)
+```
 
-- **Localhost**: `streamlit run app/main.py` → http://localhost:8501
-- **Streamlit Cloud**: Tự động deploy từ nhánh `main` của GitHub repository. Mỗi push lên `main` sẽ trigger build mới. Cấu hình qua `.streamlit/config.toml` và `requirements.txt`. Dữ liệu CSV được include trong repo (dưới 100MB) nên không cần external storage.
+- Năm mặc định: 2019.
+- Các bộ lọc khu vực, tiểu khu vực và quốc gia phụ thuộc lựa chọn ở cấp trước.
+- Nút **Đặt lại bộ lọc** đưa các bộ lọc dữ liệu về mặc định; lựa chọn bảng màu và chế độ hiển thị được giữ nguyên.
+
+### 5.2. KPI
+
+- Số quốc gia đang được theo dõi (ẩn khi người dùng chọn một quốc gia cụ thể).
+- Phát thải CO₂ trung bình.
+- Tỷ trọng năng lượng tái tạo trung bình.
+- GDP bình quân đầu người.
+- Delta so với năm trước được hiển thị khi có dữ liệu so sánh; năm 2000 không có delta.
+
+Các giá trị trung bình trong KPI là trung bình giản đơn theo các dòng quốc gia trong tập đang lọc, không mặc nhiên là trung bình có trọng số dân số.
+
+### 5.3. Ba khu vực phân tích
+
+**Tab 1 – Bản đồ và chiến lược**
+- Bản đồ Choropleth theo mã `alpha-3`, có tooltip và thang màu theo chỉ số.
+- Xếp hạng tiểu khu vực bằng biểu đồ cột ngang và bảng số liệu.
+- Top 10 quốc gia theo chỉ số đang chọn.
+- Khi chọn một quốc gia, thay phần xếp hạng bằng biểu đồ theo năm của quốc gia đó trong giai đoạn dashboard.
+
+**Tab 2 – Chuỗi thời gian và tương quan**
+- Line chart theo thời gian và khu vực.
+- Scatter GDP – CO₂, có thể mã hóa kích thước điểm theo dân số và dùng thang log.
+- Histogram và boxplot để xem phân phối, trung vị, độ phân tán và outlier.
+- Khoảng tin cậy 95% cho trung bình theo nhóm phù hợp và dải tin cậy cho hồi quy khi đủ điều kiện.
+- Bảng Pearson/Spearman có p-value và số quan sát theo cặp biến.
+
+**Tab 3 – Độ tin cậy và dữ liệu thiếu**
+- Bảng tỷ lệ missing theo biến.
+- Biểu đồ tỷ lệ missing theo biến.
+- Chuỗi thời gian thể hiện thay đổi missingness theo năm cho các biến trọng tâm.
+
+### 5.4. Hệ màu và giao diện
+
+- Có 5 lựa chọn bảng màu: `Standard`, `Colorblind-Safe Universal`, `Deuteranopia/Protanopia Safe`, `Tritanopia Safe` và `Thang xám (in đen trắng)`.
+- Chế độ hiển thị `Sáng`/`Tối` được người dùng chọn trong sidebar; ứng dụng áp dụng palette giao diện riêng cho mỗi chế độ.
+- Thanh điều hướng chương dùng Segmented Control nằm ngang, được tùy chỉnh bo góc, màu nền và màu chữ theo chế độ hiển thị.
+- Giao diện sử dụng Be Vietnam Pro cho phần lớn nội dung và Source Serif 4 cho tiêu đề.
+
+## 6. Triển khai
+
+### Localhost
+
+```bash
+pip install -r requirements.txt
+streamlit run app/main.py
+```
+
+Mặc định truy cập tại `http://localhost:8501`.
+
+### Streamlit Community Cloud
+
+Ứng dụng được cấu hình triển khai từ GitHub branch `main`, entry point `app/main.py`. Dependencies được cài từ `requirements.txt`; cấu hình theme nền của Streamlit nằm trong `.streamlit/config.toml`. Ứng dụng sử dụng các file CSV đã làm sạch được lưu trong repository, không yêu cầu database hoặc external storage theo thiết kế hiện tại.
+
+---
+
+> **Phạm vi dữ liệu:** Bộ dữ liệu kết thúc ở năm 2019. Các biểu đồ và kết luận không đại diện cho diễn biến sau năm 2019.

@@ -1,100 +1,97 @@
-# **Kết quả đánh giá và triển khai**
+# Kết quả đánh giá và triển khai
 
-## **1. Mức độ đáp ứng User Stories**
+## 1. Mức độ đáp ứng User Stories
 
-### **1.1. User Story 1 – Cấp hoạch định chiến lược**
+### 1.1. User Story 1 – Hoạch định chiến lược
 
-| Yêu cầu | Triển khai | Trạng thái |
-|---------|------------|------------|
-| Bản đồ thế giới tương tác (mặc định 2019) | `px.choropleth` với `alpha-3`, projection natural earth | Hoàn thành |
-| Bộ lọc Year (2000–2019) | Slider, mặc định 2019 | Hoàn thành |
-| Bộ lọc Region/Sub-region | Cascading selectbox (5 regions → 17 sub-regions) | Hoàn thành |
-| Chỉ số chuyển dịch năng lượng | 7 metrics: CO2, CO2_per_capita, renewable, no_renewable, total_electricity, electricity_per_capita_kwh, gdp_per_capita | Hoàn thành |
-| So sánh mức độ xanh hóa | Sequential scale theo họ chỉ số (Viridis/Plasma cho renewable, Reds/Oranges/Plasma cho CO2, Cividis cho chỉ số còn lại — biến thể theo chế độ màu), hover chi tiết | Hoàn thành |
-| Xác định quốc gia trọng điểm | Top 10 bar chart, country time series khi chọn 1 quốc gia | Hoàn thành |
+| Yêu cầu | Cách triển khai | Trạng thái |
+|---|---|---|
+| Bản đồ thế giới tương tác, mặc định năm 2019 | Choropleth theo mã `alpha-3`, projection Natural Earth và tooltip | Đã triển khai |
+| Bộ lọc năm 2000–2019 | Slider, mặc định 2019 | Đã triển khai |
+| Bộ lọc Region/Sub-region/Country | Selectbox phân cấp | Đã triển khai |
+| Chọn chỉ số phân tích | Các chỉ số được khai báo trong `METRIC_LABELS` | Đã triển khai |
+| So sánh theo khu vực/quốc gia | Thang màu theo họ chỉ số và chế độ màu; biểu đồ xếp hạng | Đã triển khai |
+| Xem nhóm quốc gia nổi bật | Top 10 và biểu đồ theo năm khi chọn một quốc gia | Đã triển khai |
 
-**Minh chứng**: Tab 1 hiển thị bản đồ Choropleth năm 2019, bộ lọc động, Top 10, biểu đồ quốc gia đơn lẻ.
+**Minh chứng chức năng:** Tab Bản đồ và chiến lược có bản đồ, bộ lọc động, xếp hạng tiểu khu vực, Top 10 và nhánh hiển thị biểu đồ quốc gia.
 
-### **1.2. User Story 2 – Cấp chuyên viên phân tích**
+### 1.2. User Story 2 – Phân tích và kiểm định thống kê
 
-| Yêu cầu | Triển khai | Trạng thái |
-|---------|------------|------------|
-| Phân phối & độ biến thiên | Tab 2: Histogram và Boxplot theo bộ lọc năm/khu vực/quốc gia | Hoàn thành |
-| Khoảng tin cậy thống kê | Tab 2: error bar + dải CI 95% cho mean theo năm–khu vực (không vẽ khi n ≤ 1), dải CI cho hồi quy log–log, tooltip mean/CI/n | Hoàn thành |
-| Tương quan GDP-Population-CO2-Electricity | Tab 2: Scatter log-log GDP vs CO2, size=Population, color=region | Hoàn thành |
-| Tỷ lệ dữ liệu thiếu 1960–2019 | Tab 3: 3 biểu đồ (bảng, bar, line time series) | Hoàn thành |
-| Phát hiện điểm bất thường | Outlier detection qua scatter log-log, missing spike 1960–1999 | Hoàn thành |
+| Yêu cầu | Cách triển khai | Trạng thái |
+|---|---|---|
+| Phân phối và độ biến thiên | Histogram, boxplot và bảng tóm tắt | Đã triển khai |
+| Khoảng tin cậy thống kê | CI 95% cho trung bình theo nhóm phù hợp; dải CI cho hồi quy | Đã triển khai trong các biểu đồ được cấu hình |
+| Tương quan GDP – Population – CO₂ – Electricity | Scatter và bảng Pearson/Spearman với p-value, n | Đã triển khai theo các cặp biến có đủ dữ liệu |
+| Tỷ lệ dữ liệu thiếu 1960–2019 | Bảng, bar chart và chuỗi thời gian missingness | Đã triển khai |
+| Nhận diện điểm bất thường | Scatter và boxplot hỗ trợ quan sát outlier; missing time series chỉ ra giai đoạn thiếu tập trung | Có hỗ trợ khám phá; không phải hệ thống phát hiện bất thường tự động |
 
-**Minh chứng**: Tab 2 (Line + Scatter), Tab 3 (Missing analysis 3 views).
+> **Phạm vi cần phân biệt:** `prediction_interval_95` là hàm thống kê trong `src/statistics.py`, chưa phải tính năng dự báo được hiển thị trên dashboard. Không xem khoảng dự báo của một quan sát là mô hình forecast chuỗi thời gian.
 
-> Trạng thái thống nhất: missing data, tương quan, histogram/boxplot và CI 95% đã có minh chứng trong app (Tab 2–3). Forecast chưa triển khai — `prediction_interval_95` chỉ là hàm thống kê trong `src/statistics.py`, chưa dùng trong biểu đồ app — nên không ghi “Hoàn thành” cho forecast. Hover chi tiết/log scale không thay thế CI.
+## 2. Kết quả kỹ thuật và kiểm thử
 
-## **2. Kết quả kỹ thuật**
+### 2.1. Vận hành ứng dụng
 
-### **2.1. Dashboard chạy thành công**
+- Lệnh chạy: `streamlit run app/main.py`.
+- Địa chỉ local mặc định: `http://localhost:8501`.
+- Ứng dụng được cấu hình triển khai qua Streamlit Community Cloud từ GitHub branch `main`.
+- Dashboard nạp hai tập dữ liệu đã làm sạch: giai đoạn 2000–2019 cho các phân tích chính và 1960–2019 cho phân tích missingness.
 
-- **URL**: `http://localhost:8501`.
-- **Khởi động**: `streamlit run app/main.py`.
-- **Thời gian load**: ~2-3 giây (cached data).
-- **Responsive**: Desktop, tablet, mobile (sidebar collapse).
+Thời gian tải và mức dùng tài nguyên thay đổi theo máy chạy, trạng thái cache, trình duyệt và kết nối. Các số liệu quan sát trước đây được ghi ở mục 4 chỉ mang tính tham khảo, không phải benchmark chuẩn hóa.
 
-### **2.2. Kiểm thử tự động** (`tests/`)
+### 2.2. Kiểm thử tự động
 
-| Test Case | Kết quả |
-|-----------|---------|
-| Data loading (df_dash, df_full not None) | Pass |
-| Schema validation (columns, dtypes) | Pass |
-| Missing data analysis (1960-1999 = 100% missing) | Pass |
-| Derived variables calculation | Pass |
-| Filter cascading logic | Pass |
-| KPI delta calculation (year > 2000) | Pass |
-| Year 2000 no delta | Pass |
-| Statistics module (CI 95%, prediction interval, correlation, formatting) | Pass (27 tests) |
+| Hạng mục | Kết quả được ghi nhận |
+|---|---|
+| Module thống kê | `tests/test_statistics.py`: 27 tests được ghi nhận pass trong lần chạy được mô tả |
+| Khoảng tin cậy 95% | Có test trong module thống kê |
+| Prediction interval | Có test cho hàm tính; chưa được đưa vào biểu đồ forecast của app |
+| Correlation và formatting | Có test trong module thống kê |
+| Preprocessing | Tài liệu trước ghi nhận `tests/test_preprocessing.py` pass; cần chạy lại để xác nhận với commit hiện tại |
+| AppTest và luồng giao diện | Có các kiểm tra render/filter được mô tả trong tài liệu; số lượng và kết quả cần ghi theo log của lần chạy gần nhất |
 
-### **2.3. Kiểm thử thủ công (Manual QA)**
+Không coi các kết quả test ở một phiên bản mã nguồn là kết quả tự động áp dụng cho các commit sau. Trước khi nộp hoặc phát hành, nên chạy lại toàn bộ test trên đúng commit cần bàn giao.
 
-| Scenario | Kết quả |
-|----------|---------|
-| Light mode trên mobile (Android) | Dark theme giữ nguyên |
-| Dark mode trên desktop | Đúng thiết kế |
-| Chuyển tab mượt mà | Không lag |
-| Hover tooltip bản đồ | Hiển thị đầy đủ 5 fields |
-| Reset filters | Về default 2019, "Tất cả", metric đầu tiên; giữ nguyên chế độ màu đã chọn |
-| Chọn 1 quốc gia → ẩn Top 10, hiện country chart | Logic đúng |
-| Back-to-top button | Smooth scroll to #top |
-| Selectbox chế độ màu (sau Reset) | Cập nhật màu biểu đồ ở cả 3 tab ngay lập tức (KPI giữ màu trung tính) |
-| Hướng dẫn đọc dữ liệu (st.caption) | Hiển thị rõ ngay dưới tiêu đề Dashboard |
+### 2.3. Kiểm thử thủ công và giao diện
 
-## **3. Đánh giá chất lượng trực quan**
+| Kịch bản | Kết quả/ghi chú hiện tại |
+|---|---|
+| Chọn Sáng/Tối trong sidebar | Có hai lựa chọn giao diện do ứng dụng quản lý |
+| Segmented Control điều hướng ba chương | Đã tùy chỉnh nền, màu chữ, trạng thái chọn và bo góc theo theme |
+| Chuyển chương | Có hiệu ứng chuyển nội dung theo hướng điều hướng |
+| Hover bản đồ | Tooltip cung cấp các trường dữ liệu được cấu hình |
+| Reset filters | Đưa bộ lọc dữ liệu về mặc định; giữ chế độ màu và chế độ hiển thị |
+| Chọn một quốc gia | Ẩn phần xếp hạng tổng hợp và hiển thị biểu đồ riêng của quốc gia theo logic tab |
+| Chọn bảng màu | Có 5 chế độ trong selectbox: Standard, Universal, Deuteranopia/Protanopia Safe, Tritanopia Safe và thang xám |
+| Responsive | Bố cục có xử lý màn hình hẹp và khả năng thu gọn sidebar; cần kiểm tra thêm trên thiết bị thực tế trước khi khẳng định hỗ trợ toàn diện |
 
-| Tiêu chí | Ghi chú |
-|----------|---------|
-| **Data-Ink Ratio** | Loại bỏ chart junk, grid tối thiểu |
-| **Color Accessibility** | Đã thiết kế palette theo miền CVD và có selector 4 chế độ; chưa đo contrast/chưa chụp ảnh QA theo mode nên chưa ghi “Tested/OK” (xem checklist 3.1) |
-| **Pre-attentive Attributes** | Màu, size, position dùng đúng mục đích |
-| **Gestalt Principles** | Proximity, similarity, closure, continuity |
-| **Typography (Inter font)** | Đọc dễ, hierarchy rõ ràng |
-| **Responsive Layout** | Sidebar collapse mobile, charts stretch |
+## 3. Đánh giá chất lượng trực quan và accessibility
 
-## **3.1. Danh sách QA mở cho việc trình bày báo cáo**
+| Tiêu chí | Kết quả đánh giá |
+|---|---|
+| Data-Ink Ratio | Thiết kế giảm chi tiết trang trí và grid không cần thiết; chưa đo tỷ lệ định lượng |
+| Pre-attentive Attributes | Dùng màu, vị trí, độ dài, kích thước và marker theo ngữ cảnh biểu đồ |
+| Gestalt Principles | Có nhóm các bộ lọc, KPI và nội dung theo chương; giữ tính nhất quán giữa thành phần cùng vai trò |
+| Color Accessibility | Đã triển khai 5 chế độ màu, bao gồm các palette CVD và thang xám; chưa có đủ ảnh QA/số đo tương phản để kết luận đạt chuẩn |
+| Typography | Dùng Be Vietnam Pro cho nội dung và Source Serif 4 cho tiêu đề theo theme hiện tại |
+| Responsive Layout | Có CSS cho màn hình hẹp và biểu đồ co giãn; chưa thay thế kiểm thử trên nhiều thiết bị thực tế |
 
-Kết quả có thể được ghi vào báo cáo sau khi thực hiện:
+## 4. Hiệu suất và tài nguyên
 
-- [ ] So sánh các bức ảnh ứng dụng ở chế độ chuẩn và chế độ dành cho người mù màu.
-- [ ] Ghi rõ loại lỗi CVD đã mô phỏng: Protanopia, Deuteranopia, Tritanopia và Achromatopsia.
-- [ ] Ghi tỉ lệ/lộ trình kiểm tra: bao nhiêu bức hình, từng tab, từng loại biểu đồ và phiên bản thiết bị.
-- [ ] Chụp màn hình US1 với bản đồ, US2 với line/scatter và Tab missing.
-- [ ] Chụp màn hình khi mở Histogram/Boxplot, CI và forecast nếu tính năng được triển khai.
-- [ ] Ghi nhận số lượng test pass/fail và các vấn đề còn mở.
-- [ ] Trình bày sự khác biệt giữa "đã kiểm tra" và "đã triển khai" để không phóng đại kết quả.
+Các số liệu dưới đây là ước lượng đã được ghi nhận trong quá trình phát triển, không phải kết quả benchmark có kiểm soát:
 
-## **4. Hiệu suất và tài nguyên**
+| Metric | Giá trị tham khảo |
+|---|---:|
+| RAM khi idle | ~150 MB |
+| RAM khi đã tải dashboard | ~300 MB |
+| CPU khi idle | < 5% |
+| Load time cold | ~3 giây |
+| Load time cached | ~1 giây |
+| Dung lượng CSV đã làm sạch | ~1,9 MB |
 
-| Metric | Giá trị |
-|--------|---------|
-| RAM usage (idle) | ~150 MB |
-| RAM usage (loaded) | ~300 MB |
-| CPU (idle) | < 5% |
-| Load time (cold) | ~3s |
-| Load time (cached) | ~1s |
-| CSV data size | 1.9 MB (cleaned) |
+Các giá trị có thể thay đổi theo máy, phiên bản thư viện, dữ liệu, cache và môi trường triển khai.
+
+## 5. Kết luận
+
+Dashboard đã triển khai được hai nhóm nhu cầu chính: khám phá địa lý và so sánh chỉ số năng lượng/phát thải; phân tích chuỗi thời gian, phân phối, tương quan, khoảng tin cậy và dữ liệu thiếu. Ứng dụng có cấu trúc module, pipeline dữ liệu, cơ chế cache, theme Sáng/Tối và hệ thống bảng màu biểu đồ có thể lựa chọn.
+
+Các điểm cần trình bày thận trọng trong báo cáo là: dữ liệu chỉ đến năm 2019; một số biến thiếu hoàn toàn trong giai đoạn 1960–1999; tương quan không chứng minh nhân quả; prediction interval chưa được dùng làm tính năng dự báo; kiểm thử accessibility chưa có đầy đủ minh chứng định lượng.

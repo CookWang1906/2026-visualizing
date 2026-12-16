@@ -1,99 +1,77 @@
-# **Hạn chế, bài học rút ra và hướng phát triển tiếp theo
-**
-## **1. Hạn chế của dự án**
+# Hạn chế, bài học rút ra và định hướng tiếp theo
 
-### **1.1. Hạn chế về dữ liệu**
+## 1. Hạn chế của dự án
 
-| Hạn chế | Mô tả | Tác động | Giải pháp tạm thời |
-|---------|-------|----------|-------------------|
-| **Missing 100% 1960–1999** | 3 biến `total_electricity`, `renewable`, `no_renewable` hoàn toàn thiếu 40 năm đầu | Không thể phân tích xu hướng dài hạn cho renewable/electricity trước 2000 | Chỉ phân tích 2000–2019 cho các biến này; Tab 3 minh họa rõ missing gap |
-| **Không có dữ liệu 2020+** | Dataset dừng năm 2019 | Không phản ánh xu hướng mới (COVID, năng lượng tái tạo bùng nổ 2020-2024) | Ghi chú rõ phạm vi 1960–2019 trong UI |
-| **Quốc gia thiếu mã alpha-3** | Một số vùng lãnh thổ nhỏ không có mã ISO | Không hiển thị trên bản đồ Choropleth | Chỉ map 181/198 quốc gia có alpha-3 hợp lệ |
-| **Aggregation level** | Dữ liệu cấp quốc gia/năm, không có cấp tỉnh/tháng | Không phân tích được biến thiên mùa vụ, vùng trong nước | Out of scope cho đề tài toàn cầu |
+### 1.1. Hạn chế về dữ liệu
 
-### **1.2. Hạn chế về phương pháp**
+| Hạn chế | Mô tả | Ảnh hưởng đến phân tích |
+|---|---|---|
+| Thiếu dữ liệu 1960–1999 | `total_electricity`, `renewable` và `no_renewable` được ghi nhận thiếu 100% trong 40 năm đầu | Không thể phân tích xu hướng dài hạn của các biến này trước năm 2000 |
+| Không có dữ liệu sau 2019 | Bộ dữ liệu kết thúc ở năm 2019 | Không phản ánh các thay đổi trong giai đoạn 2020 trở đi |
+| Thiếu mã alpha-3 hợp lệ | Một số quốc gia/vùng lãnh thổ không thể ánh xạ lên bản đồ | Bản đồ không thể hiển thị đầy đủ mọi dòng dữ liệu; dashboard tập trung vào các quốc gia có mã phù hợp |
+| Dữ liệu tổng hợp theo quốc gia/năm | Không có dữ liệu cấp tỉnh/tháng trong phạm vi hiện tại | Không phân tích được biến động nội địa hoặc mùa vụ |
+| Độ phủ không đồng đều | Số quan sát hợp lệ thay đổi theo biến và năm | Các thống kê giữa nhóm/năm có thể dựa trên cỡ mẫu khác nhau |
 
-| Hạn chế | Mô tả | Tác động |
-|---------|-------|----------|
-| **Chưa có model dự báo đầy đủ** | App chỉ trực quan hóa quá khứ; CI 95% cho mean đã vẽ ở Tab 2, còn `prediction_interval_95` trong `src/statistics.py` chỉ là hàm thống kê cho quan sát mới, chưa dùng trong biểu đồ app | Cần mô hình forecast chuỗi thời gian nếu mở rộng |
-| **Còn hạn chế về statistical testing đầy đủ** | Đã có CI 95%, PI 95%, Pearson/Spearman correlation với p-value và n (Tab 2); chưa có ANOVA/regression đa biến toàn diện | Mở rộng kiểm định giả thuyết khi có dữ liệu phù hợp |
-| **Correlation ≠ Causation** | Scatter GDP vs CO2 và bảng correlation chỉ cho thấy tương quan; đã ghi chú rõ trên UI | Cần cẩn trọng khi suy diễn nguyên nhân-kết quả |
-| **Thang màu miền giá trị lớn** | `CUSTOM_COLOR_SCALE` xanh→đỏ cũ không còn được dùng; bản đồ dùng sequential theo họ chỉ số nhưng vẫn là thang tuyến tính | Các giá trị cực đại (Trung Quốc, Mỹ) chiếm dải màu, cần cân nhắc log/quantile nếu mở rộng |
+### 1.2. Hạn chế về phương pháp
 
-### **1.3. Hạn chế về kỹ thuật**
+| Hạn chế | Mô tả | Ảnh hưởng |
+|---|---|---|
+| Chưa có mô hình forecast trong ứng dụng | Dashboard mô tả dữ liệu lịch sử; `prediction_interval_95` chỉ là hàm trong module thống kê và chưa được tích hợp thành biểu đồ dự báo | Không đưa ra dự báo CO₂ hoặc renewable cho các năm tương lai |
+| Kiểm định thống kê chưa bao quát mọi giả thuyết | Có CI 95%, tương quan Pearson/Spearman và một số phép phân tích mô tả; chưa có hệ thống kiểm định đa biến/ANOVA toàn diện | Kết quả chỉ hỗ trợ mô tả và khám phá trong phạm vi đã xây dựng |
+| Tương quan không đồng nghĩa nhân quả | GDP, dân số, điện năng và CO₂ có thể đồng biến do nhiều yếu tố | Không thể kết luận biến này gây ra biến kia chỉ từ scatter/correlation |
+| Giá trị cực đại làm lệch thang màu | Một số quốc gia có quy mô phát thải rất lớn | Các quốc gia có giá trị nhỏ có thể khó phân biệt trên thang tuyến tính |
+| Phụ thuộc vào đơn vị dữ liệu nguồn | `co2_per_capita` hiện tính bằng `CO2 * 1e3 / Population`, giả định CO₂ là nghìn tấn và dân số là người | Nếu đơn vị hoặc quy ước của dữ liệu nguồn thay đổi, cần cập nhật hệ số chuyển đổi và kiểm tra lại kết quả |
 
-| Hạn chế | Mô tả | Tác động |
-|---------|-------|----------|
-| **Streamlit single-thread** | Không hỗ trợ concurrent users tốt | Chỉ phù hợp demo localhost, không deploy production |
-| **No authentication** | Ai có link cũng truy cập được | Không bảo mật dữ liệu |
-| **Client-side rendering heavy** | Plotly JS render trên browser | Mobile low-end có thể lag bản đồ 181 quốc gia |
-| **Color mode phủ chưa hết** | `app/config/color_modes.py` định nghĩa 4 chế độ (đã bỏ High-Contrast Greyscale); selector đã nối vào cả 3 tab, còn KPI và histogram tổng màu cố định ở Tab 2 chưa theo mode | Đồng bộ nốt KPI/histogram và chuẩn hóa `color_discrete_map` theo tên region ở Tab 2 |
-| **Thiếu minh chứng QA accessibility** | Đã có selector 4 chế độ CVD nhưng chưa chụp ảnh QA từng mode/tab và chưa đo contrast bằng công cụ | Bổ sung ảnh QA + số đo contrast theo từng mode (P0.6 trong `tech_fix.md`) |
+### 1.3. Hạn chế về kỹ thuật và trải nghiệm
 
-## **2. Bài học rút ra**
+| Hạn chế | Mô tả | Ảnh hưởng |
+|---|---|---|
+| Phụ thuộc vào Streamlit rerun/state | Tương tác widget làm ứng dụng chạy lại script và phụ thuộc vào `session_state` | Luồng trạng thái phức tạp cần được quản lý cẩn thận khi mở rộng |
+| Chưa có xác thực người dùng | Ứng dụng hiện được thiết kế như dashboard học phần/demo | Không phù hợp để quản lý dữ liệu hoặc phân quyền nhạy cảm |
+| Tải biểu đồ ở trình duyệt | Plotly thực hiện phần lớn việc hiển thị tương tác phía client | Thiết bị cấu hình thấp có thể gặp độ trễ với biểu đồ nặng |
+| Accessibility chưa được kiểm chứng đầy đủ | Có 5 chế độ màu, kiểu nét/marker bổ sung và theme Sáng/Tối; chưa hoàn thành bộ ảnh QA CVD và đo tương phản toàn diện | Chưa đủ cơ sở khẳng định đạt một chuẩn accessibility cụ thể |
+| Chưa có benchmark chuẩn hóa | Thời gian tải và mức dùng tài nguyên mới là số liệu tham khảo | Khó so sánh hiệu năng giữa các môi trường |
 
-### **2.1. Về xử lý dữ liệu**
+## 2. Bài học rút ra
 
-- **Luôn kiểm tra missing pattern trước khi EDA**: Missing 100% ở 1960–1999 là finding quan trọng nhất, định hình toàn bộ scope phân tích.
-- **Derived variables cần validation**: `CO2_per_capita` có outlier cực lớn (Qatar, Trinidad) do dân số nhỏ → cần winsorize hoặc log transform khi modeling.
-- **Alpha-3 mapping là bottleneck**: 17 quốc gia/vùng không map được → cần fallback strategy (ISO 2 → 3, hoặc manual mapping).
+### 2.1. Về xử lý dữ liệu
 
-### **2.2. Về thiết kế trực quan**
+- Kiểm tra missing pattern trước khi chọn phạm vi phân tích; tình trạng thiếu 100% ở một số biến trong giai đoạn 1960–1999 ảnh hưởng trực tiếp đến phạm vi biểu đồ.
+- Biến dẫn xuất phải được kiểm tra cả công thức lẫn đơn vị. Trong mã hiện tại, `co2_per_capita` dùng `CO2 * 1e3 / Population` để chuyển nghìn tấn thành tấn trước khi chia cho dân số.
+- Mã định danh không gian như `alpha-3` cần được xác thực theo chuẩn trước khi sử dụng cho bản đồ; pipeline preprocessing hiện tại mới kiểm tra sự hiện diện của cột này, chưa xác minh từng mã.
+- Nên giữ missing values trong phân tích độ tin cậy thay vì tự động điền khuyết mà không giải thích.
 
-- **Dark mode lock là bắt buộc cho data viz**: Light mode của Streamlit phá vỡ color encoding → `@media (prefers-color-scheme: light)` override cứu vãn.
-- **SVG icons > Emoji**: Emoji render khác nhau trên Windows/macOS/Android/iOS → SVG inline nhất quán 100%.
-- **Cascading filters cần UX rõ ràng**: User dễ nhầm "Tất cả" ở sub-region khi region đã chọn → thêm placeholder text, disable khi không applicable.
+### 2.2. Về thiết kế trực quan
 
-### **2.3. Về kiến trúc code**
+- Chọn loại biểu đồ theo câu hỏi: bản đồ cho phân bố không gian, line chart cho xu hướng, scatter cho mối liên hệ, histogram/boxplot cho phân phối và biểu đồ riêng cho missingness.
+- Màu sắc nên được dùng có chủ đích và nhất quán; ánh xạ màu theo tên nhóm giúp tránh đổi màu ngoài ý muốn khi bộ lọc thay đổi.
+- Không nên mã hóa thông tin chỉ bằng màu; marker, line dash, nhãn và tooltip có thể bổ sung cách đọc.
+- Theme giao diện và color mode của biểu đồ là hai chức năng khác nhau, cần được quản lý độc lập.
+- Kiểm thử trên cả Sáng/Tối và các chế độ màu giúp phát hiện vấn đề tương phản mà chỉ nhìn một trạng thái có thể bỏ sót.
 
-- **Component-based architecture tiết kiệm debug time**: Tách `components/tabs/` cho phép test từng tab độc lập.
-- **Theme centralization**: Tất cả màu, icon, CSS trong `config/theme.py` → thay đổi 1 chỗ áp dụng toàn app.
-- **State management đơn giản**: Dict filters từ sidebar → main.py filter → pass to tabs. Không cần session_state phức tạp.
+### 2.3. Về kiến trúc phần mềm
 
-## **3. Hướng nghiên cứu và phát triển tiếp theo**
+- Tách phần nạp dữ liệu, xử lý thống kê, bộ lọc, theme và từng khu vực biểu đồ giúp dễ bảo trì.
+- Tập trung palette và nhãn chỉ số trong module cấu hình giúp hạn chế hard-code rải rác.
+- Quản lý `session_state` rõ ràng để Reset bộ lọc không vô tình xóa các tùy chọn giao diện mà người dùng muốn giữ.
+- Kiểm thử hàm tính toán độc lập giúp phát hiện lỗi thống kê trước khi kết quả được đưa lên giao diện.
 
-### 3.1. Ngắn hạn (1-3 tháng) – Cải tiến sản phẩm hiện tại
+## 3. Định hướng cải thiện và khả năng chuyển nền tảng
 
-| Mục tiêu | Chi tiết | Ưu tiên |
-|----------|----------|---------|
-| **Thêm Statistical Annotations** | Hiển thị 95% CI trên line chart, p-value trên scatter | Cao |
-| **Outlier Handling Toggle** | User bật/tắt log scale, winsorize, remove outliers | Cao |
-| **Country Comparison Mode** | Chọn 2-5 quốc gia so sánh side-by-side | Trung bình |
-| **Export Functionality** | Download chart (PNG/SVG), data (CSV), report (PDF) | Trung bình |
-| **Colorblind Mode Toggle** | 3 chế độ: Normal / Deuteranopia / Protanopia simulation | Cao |
+Dự án hiện tại được xem là phiên bản hoàn thiện trong phạm vi học phần. Không đặt mục tiêu mở rộng thêm nhiều tính năng trên ứng dụng Streamlit này. Nếu có một phiên bản tiếp theo được xây dựng bằng ngôn ngữ hoặc nền tảng khác, có thể cân nhắc các hướng sau:
 
-### 3.2. Trung hạn (3-6 tháng) – Mở rộng chức năng
+1. **Cập nhật dữ liệu:** tìm nguồn dữ liệu mới hơn 2019 và thiết kế bước kiểm tra schema, đơn vị, missingness trước khi tích hợp.
+2. **Mở rộng phân tích:** cân nhắc mô hình dự báo chuỗi thời gian, phân tích kịch bản hoặc kiểm định đa biến khi có dữ liệu và mục tiêu phù hợp.
+3. **Tăng độ tin cậy thống kê:** chuẩn hóa cách báo cáo cỡ mẫu, CI/PI, p-value và điều kiện áp dụng của từng phép kiểm định.
+4. **Hoàn thiện accessibility:** kiểm tra contrast bằng công cụ, mô phỏng các dạng CVD và đánh giá trên thiết bị thực tế.
+5. **Tái sử dụng khi chuyển nền tảng:** giữ lại schema dữ liệu, công thức đã kiểm chứng, định nghĩa chỉ số, palette, mô tả biểu đồ và bộ test làm cơ sở đối chiếu cho ứng dụng mới.
 
-| Mục tiêu | Chi tiết | Ưu tiên |
-|----------|----------|---------|
-| **Forecasting Module** | ARIMA/Prophet cho CO2, renewable 2020-2030 per country | Cao |
-| **Scenario Analysis** | What-if: "Nếu renewable tăng 5%/năm thì CO2 2030 bao nhiêu?" | Cao |
-| **Sub-national Data** | Tích hợp dữ liệu cấp tỉnh (Việt Nam, Trung Quốc, Mỹ) | Trung bình |
-| **Real-time API Integration** | Kết nối IEA, World Bank, Our World in Data API | Thấp |
-| **Multi-language** | Tiếng Việt / English / French / Spanish | Thấp |
-
-### 3.3. Dài hạn (6-12 tháng) – Platform hóa
-
-| Mục tiêu | Chi tiết | Ưu tiên |
-|----------|----------|---------|
-| **Production Deployment** | Docker + Kubernetes, PostgreSQL, Redis cache, Auth0 | Cao |
-| **Multi-user & Collaboration** | Workspace, sharing, comments, versioning | Trung bình |
-| **ML-powered Insights** | Auto-detect anomalies, trend changes, policy impact | Cao |
-| **Decision Support System** | Policy simulator: carbon tax, renewable subsidy, efficiency standards | Cao |
-| **Academic Publication** | Viết paper: "Interactive Visual Analytics for Energy Transition Policy" | Trung bình |
+Các mục trên là hướng tham khảo cho một phiên bản khác, không phải cam kết tiếp tục phát triển ứng dụng Streamlit hiện tại.
 
 ## 4. Kết luận
 
-Dự án đã hoàn thiện nền tảng dữ liệu, dashboard tương tác và tài liệu cho hai User Stories. Tuy nhiên, phần phân phối thống kê, confidence interval, statistical testing và forecasting nên được hoàn thiện trước khi kết luận 100% CLO5/CLO6.
+Dự án đã xây dựng được pipeline xử lý dữ liệu và dashboard tương tác cho hai nhóm nhu cầu: khám phá chuyển dịch năng lượng/phát thải theo địa lý và phân tích thống kê/độ tin cậy dữ liệu. Các thành phần chính được tách module; ứng dụng có ba khu vực phân tích, bộ lọc phân cấp, KPI, theme Sáng/Tối và hệ màu biểu đồ với các chế độ hỗ trợ CVD.
 
-- Có 2 User Stories và pipeline dữ liệu rõ ràng.
-- Dashboard tương tác chạy localhost/Streamlit ổn định.
-- Code tách components, dữ liệu được cache và báo cáo được tổ chức trong `docs/`.
-- Dark theme và SVG icons đã được triển khai.
-- Bảng màu cần có mode chuyên biệt cho CVD và redundant encoding mới đủ cho yêu cầu tiếp cận cao.
+Khi diễn giải kết quả cần lưu ý phạm vi dữ liệu kết thúc năm 2019, missingness trong giai đoạn 1960–1999, sự khác nhau về cỡ mẫu, đơn vị của biến dẫn xuất và giới hạn của suy luận tương quan. Các tuyên bố về accessibility và hiệu năng cũng cần được giới hạn theo minh chứng thực tế hiện có.
 
-**Điểm mạnh**: Pipeline dữ liệu rõ ràng, component architecture, theme system tập trung, UX mượt mà cross-device.
-
-**Điểm cần cải thiện**: Forecasting, statistical testing, production deployment, multi-user.
-
-**Sẵn sàng cho bảo vệ cuối kỳ**
+Nếu chuyển sang một nền tảng khác, phần có giá trị tái sử dụng nhất là dữ liệu đã chuẩn hóa, quy tắc tính toán, định nghĩa các chỉ số, logic lọc, thiết kế biểu đồ và bộ kiểm thử – không nhất thiết phải giữ nguyên cách triển khai giao diện của Streamlit.
