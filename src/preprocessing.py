@@ -101,7 +101,7 @@ def clean_data(raw: pd.DataFrame) -> pd.DataFrame:
     for column in NUMERIC_COLUMNS:
         data[column] = pd.to_numeric(data[column], errors="coerce").astype("float64")
 
-    data["co2_per_capita"] = _safe_ratio(data["CO2"], data["Population"])
+    data["co2_per_capita"] = _safe_ratio(data["CO2"] * 1e3, data["Population"])
     data["gdp_per_capita"] = _safe_ratio(data["GDP"], data["Population"])
     with np.errstate(over="ignore", invalid="ignore"):
         electricity_kwh = data["total_electricity"] * 1e9
