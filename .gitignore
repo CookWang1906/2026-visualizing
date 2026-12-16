@@ -21,8 +21,8 @@ env/
 .DS_Store
 Thumbs.db
 
-# Cấu hình Streamlit (nếu có)
-.streamlit/
+# Cấu hình Streamlit
+# .streamlit/
 
 # Tài liệu Office (có thể chứa dữ liệu nhạy cảm)
 *.docx
