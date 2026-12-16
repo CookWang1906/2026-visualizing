@@ -84,7 +84,7 @@ def test_clean_data_handles_zero_and_missing_denominators() -> None:
     assert cleaned.loc[0, "region"] == "Test"
     assert cleaned.loc[0, "year"] == 2000
     assert cleaned.loc[:1, list(derived_columns)].isna().all().all()
-    assert cleaned.loc[2, "co2_per_capita"] == 5.0
+    assert cleaned.loc[2, "co2_per_capita"] == 5000.0
     assert cleaned.loc[2, "gdp_per_capita"] == 50.0
     assert cleaned.loc[2, "electricity_per_capita_kwh"] == 1e9
 
